@@ -1,0 +1,20 @@
+{
+  "flash_flood_scars_2025": {
+    "n_points": 400,
+    "median_percentile": 43.3,
+    "share_in_top20pct": 0.0,
+    "share_in_top10pct": 0.0
+  },
+  "news_agent_points": null,
+  "ahp_flash_flood_scars_2025": {
+    "n_points": 400,
+    "median_percentile": 38.5,
+    "share_in_top20pct": 0.16,
+    "share_in_top10pct": 0.122
+  },
+  "map_share": {
+    "high": 0.293,
+    "uncertain": 0.017,
+    "low": 0.69
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "n_cells": 1452,
+  "period": [
+    "2018-01-01",
+    "2026-11-11"
+  ],
+  "irrigated_threshold_re": 0.437,
+  "share_irrigated": 0.44,
+  "test_scores": {
+    "persistence": {
+      "h1": {
+        "mae": 0.0572,
+        "rmse": 0.0736
+      },
+      "h2": {
+        "mae": 0.0914,
+        "rmse": 0.1157
+      },
+      "h3": {
+        "mae": 0.1234,
+        "rmse": 0.1551
+      }
+    },
+    "climatology": {
+      "h1": {
+        "mae": 0.0819,
+        "rmse": 0.1133
+      },
+      "h2": {
+        "mae": 0.0857,
+        "rmse": 0.1194
+      },
+      "h3": {
+        "mae": 0.0875,
+        "rmse": 0.1226
+      }
+    },
+    "xgboost_lags": {
+      "h1": {
+        "mae": 0.0508,
+        "rmse": 0.0704
+      },
+      "h2": {
+        "mae": 0.0672,
+        "rmse": 0.0916
+      },
+      "h3": {
+        "mae": 0.0818,
+        "rmse": 0.1111
+      }
+    },
+    "lstm": {
+      "h1": {
+        "mae": 0.0531,
+        "rmse": 0.0712
+      },
+      "h2": {
+        "mae": 0.0686,
+        "rmse": 0.0927
+      },
+      "h3": {
+        "mae": 0.085,
+        "rmse": 0.114
+      }
+    }
+  },
+  "mean_mae": {
+    "persistence": 0.0907,
+    "climatology": 0.085,
+    "xgboost_lags": 0.0666,
+    "lstm": 0.0689
+  },
+  "skill_vs_climatology": {
+    "persistence": -0.066,
+    "climatology": 0.0,
+    "xgboost_lags": 0.217,
+    "lstm": 0.19
+  },
+  "selected_forecaster": "xgboost_lags",
+  "split": {
+    "train_end": "2023-12-31",
+    "val_end": "2024-12-31"
+  }
+}

@@ -226,7 +226,7 @@ def grid(swabi):
 
 
 def export_grid(swabi, folder):
-    return _drive_table(grid(swabi), "grid", folder, selectors=["cell_id"], fmt="GeoJSON")
+    return _drive_table(grid(swabi), "grid", folder, fmt="GeoJSON")
 
 
 def export_wapor(swabi, folder, start="2018-01-01", end="2026-12-01"):

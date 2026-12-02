@@ -21,7 +21,8 @@ st.set_page_config(page_title="Swabi Water SDSS", page_icon="💧", layout="wide
 def load_cells():
     g = gpd.read_file(D / "cells.geojson")
     if "irrigated" in g:
-        g["rainfed"] = 1 - g["irrigated"].astype(float)
+        g["irrigated"] = g["irrigated"].astype(str).str.lower().map({"true": 1.0, "false": 0.0})
+        g["rainfed"] = 1 - g["irrigated"]
     return g
 
 
