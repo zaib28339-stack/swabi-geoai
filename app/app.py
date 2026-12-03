@@ -40,11 +40,15 @@ def load_ts():
 
 cells = load_cells()
 
+def _c(new, old):
+    return new if new in cells else old
+
+
 DECISIONS = {
     "Flood protection & early warning": {
-        "susceptibility": ("flood_prob", 1, "ML flood susceptibility (mean probability)", 5),
-        "people": ("pop_exposed", 1, "People living in high-risk pixels", 4),
-        "cropland": ("crop_exposed_ha", 1, "Cropland (ha) in high-risk pixels", 2),
+        "susceptibility": (_c("flood_prob_cal", "flood_prob"), 1, "Calibrated flood probability (mean)", 5),
+        "people": (_c("pop_expected", "pop_exposed"), 1, "Expected people exposed", 4),
+        "cropland": (_c("crop_expected_ha", "crop_exposed_ha"), 1, "Expected cropland (ha) flooded", 2),
         "uncertainty": ("share_uncertain", 1, "Share of pixels the model is unsure about", 0),
     },
     "Agricultural water support": {
@@ -112,7 +116,9 @@ st.title(decision)
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Decision cells (1 km)", f"{len(cells):,}")
 c2.metric("Priority cells", top_k)
-if "pop_exposed" in cells:
+if "pop_expected" in cells:
+    c3.metric("Expected people exposed (priority cells)", f"{top.pop_expected.sum():,.0f}")
+elif "pop_exposed" in cells:
     c3.metric("People in high-risk pixels (priority cells)", f"{top.pop_exposed.sum():,.0f}")
 if "crop_ha" in cells:
     c4.metric("Cropland in priority cells", f"{top.crop_ha.sum():,.0f} ha")
@@ -151,7 +157,7 @@ with tab_map:
     cols = ["rank", "cell_id", "score"] + [crit[k][0] for k in keys] + \
            [c for c in ("share_high", "share_uncertain", "top_drivers") if c in cells]
     table = top.sort_values("rank")[list(dict.fromkeys(cols))].round(3)
-    for c in ("pop_exposed", "crop_exposed_ha", "crop_ha"):
+    for c in ("pop_exposed", "crop_exposed_ha", "crop_ha", "pop_expected", "crop_expected_ha"):
         if c in table:
             table[c] = table[c].round(0)
     st.dataframe(table, hide_index=True, width="stretch")
@@ -203,7 +209,10 @@ with tab_cell:
     a, bcol = st.columns(2)
     with a:
         st.subheader("Flood")
-        for lbl, col, fmt in [("Mean flood probability", "flood_prob", "{:.2f}"), ("90th percentile", "flood_prob_p90", "{:.2f}"),
+        for lbl, col, fmt in [("Calibrated flood probability (mean)", "flood_prob_cal", "{:.3f}"),
+                              ("Expected people exposed", "pop_expected", "{:,.0f}"),
+                              ("Expected cropland flooded (ha)", "crop_expected_ha", "{:.1f}"),
+                              ("Raw model score (mean, balanced-training scale)", "flood_prob", "{:.2f}"), ("90th percentile", "flood_prob_p90", "{:.2f}"),
                               ("High-risk share (conformal)", "share_high", "{:.0%}"),
                               ("Uncertain share (conformal)", "share_uncertain", "{:.0%}"),
                               ("AHP susceptibility", "ahp", "{:.2f}"), ("People exposed", "pop_exposed", "{:,.0f}")]:
@@ -234,6 +243,17 @@ with tab_ev:
     cn = load_json("metrics_cnn.json") or {}
     va = load_json("metrics_validation.json") or {}
     wa = load_json("metrics_water.json") or {}
+    ex = load_json("metrics_exposure.json")
+    if ex:
+        st.subheader("Probability correction and expected exposure")
+        st.write(f"The models were trained on about 1 flooded : 2 dry samples with balanced class weights, so raw "
+                 f"scores behave as if {ex['training_effective_prior']:.0%} of pixels flood. Probabilities are "
+                 f"rescaled to an assumed flood prevalence of **{ex['prevalence_used']:.0%}** of pixels in an event "
+                 f"of the size of 2022 / 2025. This is an assumption: the table shows how the totals change with it. "
+                 f"Ranking of cells is not affected by the assumption.")
+        st.dataframe(pd.DataFrame(ex["scenarios"]), hide_index=True, width="stretch")
+        st.caption(f"Swabi total: {ex['total_people']:,} people, {ex['total_cropland_ha']:,} ha cropland. "
+                   f"Raw model scores above 0.5 cover {ex['raw_share_score_above_0_5']:.0%} of pixels.")
     if mt:
         st.subheader("Flood susceptibility models (spatial block cross-validation)")
         st.write(f"Selected model: **{mt['selected']['model']}** on **{mt['selected']['features']}** features")

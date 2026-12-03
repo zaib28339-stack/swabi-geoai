@@ -1,0 +1,116 @@
+{
+  "results": [
+    {
+      "test": "event",
+      "train_event": 2022,
+      "test_event": 2025,
+      "features": "engineered",
+      "roc_auc": 0.6549,
+      "pr_auc": 0.5033
+    },
+    {
+      "test": "event+space",
+      "train_event": 2022,
+      "test_event": 2025,
+      "features": "engineered",
+      "roc_auc": 0.6384,
+      "pr_auc": 0.4739
+    },
+    {
+      "test": "event",
+      "train_event": 2022,
+      "test_event": 2025,
+      "features": "embedding",
+      "roc_auc": 0.7192,
+      "pr_auc": 0.5323
+    },
+    {
+      "test": "event+space",
+      "train_event": 2022,
+      "test_event": 2025,
+      "features": "embedding",
+      "roc_auc": 0.6844,
+      "pr_auc": 0.4912
+    },
+    {
+      "test": "event",
+      "train_event": 2022,
+      "test_event": 2025,
+      "features": "both",
+      "roc_auc": 0.6169,
+      "pr_auc": 0.4943
+    },
+    {
+      "test": "event+space",
+      "train_event": 2022,
+      "test_event": 2025,
+      "features": "both",
+      "roc_auc": 0.6174,
+      "pr_auc": 0.4863
+    },
+    {
+      "test": "event",
+      "train_event": 2025,
+      "test_event": 2022,
+      "features": "engineered",
+      "roc_auc": 0.6432,
+      "pr_auc": 0.5185
+    },
+    {
+      "test": "event+space",
+      "train_event": 2025,
+      "test_event": 2022,
+      "features": "engineered",
+      "roc_auc": 0.6455,
+      "pr_auc": 0.5459
+    },
+    {
+      "test": "event",
+      "train_event": 2025,
+      "test_event": 2022,
+      "features": "embedding",
+      "roc_auc": 0.545,
+      "pr_auc": 0.4124
+    },
+    {
+      "test": "event+space",
+      "train_event": 2025,
+      "test_event": 2022,
+      "features": "embedding",
+      "roc_auc": 0.5382,
+      "pr_auc": 0.4074
+    },
+    {
+      "test": "event",
+      "train_event": 2025,
+      "test_event": 2022,
+      "features": "both",
+      "roc_auc": 0.5533,
+      "pr_auc": 0.3966
+    },
+    {
+      "test": "event+space",
+      "train_event": 2025,
+      "test_event": 2022,
+      "features": "both",
+      "roc_auc": 0.5688,
+      "pr_auc": 0.4124
+    }
+  ],
+  "embedding_gain": {
+    "2022->2025": {
+      "pr_auc_gain": 0.011068327691919939,
+      "ci95": [
+        -0.03741862886375034,
+        0.06538207171771186
+      ]
+    },
+    "2025->2022": {
+      "pr_auc_gain": -0.1256997309336058,
+      "ci95": [
+        -0.1753210393228113,
+        -0.07747146919435273
+      ]
+    }
+  }
+}

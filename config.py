@@ -48,3 +48,9 @@ NEWS_CSV = RAW / "news_points.csv"         # written by src/agent/news_agent.py
 BLOCK_KM = 10
 N_FOLDS = 5
 CONFORMAL_ALPHA = 0.10       # 90 % coverage
+
+# ---- Probability correction (src/prevalence.py)
+# Assumed share of Swabi pixels inundated in an event of the size of 2022 / 2025.
+# ASSUMPTION: replace with a measured value (share of flooded pixels in the Sentinel-1 labels).
+FLOOD_PREVALENCE = 0.05
+PREVALENCE_SCENARIOS = [0.01, 0.02, 0.05, 0.10, 0.20]

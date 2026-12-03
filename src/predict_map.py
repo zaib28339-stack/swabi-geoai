@@ -20,6 +20,7 @@ from rasterio.features import rasterize
 import config as C
 from src import ahp
 from src.data import read_stack
+from src.prevalence import scenario_table, shift_probs, training_prior
 from src.train_tabular import conformal_label
 
 MAPS = C.OUT / "maps"
@@ -75,6 +76,9 @@ def run():
 
     prob = np.full(h * w, np.nan, dtype="float32")
     prob[valid] = model.predict_proba(X)[:, 1]
+    pi_eff = training_prior(model)
+    prob_cal = np.full(h * w, np.nan, dtype="float32")
+    prob_cal[valid] = shift_probs(prob[valid], C.FLOOD_PREVALENCE, pi_eff)
     lab = np.full(h * w, -1, dtype="int16")
     cl = conformal_label(prob[valid], q)
     lab[valid] = np.select([cl == "low", cl == "uncertain", cl == "high"], [0, 1, 2])
@@ -86,6 +90,7 @@ def run():
     write(MAPS / "susceptibility.tif", prob.reshape(h, w), prof)
     write(MAPS / "conformal.tif", lab.reshape(h, w), prof, dtype="int16", nodata=-1)
     write(MAPS / "ahp.tif", ahp_s.reshape(h, w), prof)
+    write(MAPS / "susceptibility_cal.tif", prob_cal.reshape(h, w), prof)
 
     # ---- per-pixel drivers (XGBoost exact TreeSHAP contributions)
     drivers = None
@@ -105,7 +110,8 @@ def run():
                      fill=-1, dtype="int32").ravel()
     px_ha = abs(prof["transform"].a * prof["transform"].e) / 1e4
     d = pd.DataFrame({"idx": cell, "prob": prob, "lab": lab, "ahp": ahp_s,
-                      "pop": flat["pop"].values, "crop": flat["crop"].values})
+                      "pop": flat["pop"].values, "crop": flat["crop"].values,
+                      "pcal": prob_cal})
     d = d[(d.idx >= 0) & ~np.isnan(d.prob)]
     d["high"] = (d.lab == 2).astype(float)
     d["unc"] = (d.lab == 1).astype(float)
@@ -117,6 +123,12 @@ def run():
     d["crop_high"] = d["crop"] * d["high"] * px_ha
     agg["pop_exposed"] = d.groupby("idx")["pop_high"].sum()
     agg["crop_exposed_ha"] = d.groupby("idx")["crop_high"].sum()
+    d["pop_exp"] = d["pop"].fillna(0) * d["pcal"]
+    d["crop_exp"] = d["crop"].fillna(0) * d["pcal"] * px_ha
+    agg["flood_prob_cal"] = d.groupby("idx")["pcal"].mean()
+    agg["pop_expected"] = d.groupby("idx")["pop_exp"].sum()
+    agg["crop_expected_ha"] = d.groupby("idx")["crop_exp"].sum()
+    agg["area_expected_ha"] = d.groupby("idx")["pcal"].sum() * px_ha
     if drivers is not None:
         dv = drivers.copy(); dv["idx"] = cell[valid]
         dv = dv[dv.idx >= 0].groupby("idx").mean()
@@ -125,6 +137,13 @@ def run():
         agg = agg.join(dv)
     out = grid[["idx", "cell_id"]].merge(agg, left_on="idx", right_index=True).drop(columns="idx")
     out.to_csv(C.PROC / "flood_cells.csv", index=False)
+
+    # ---- expected exposure under several assumed flood prevalences (pixels inside the grid)
+    ins = valid & (cell >= 0)
+    expo = scenario_table(prob[ins], flat["pop"].values[ins], flat["crop"].values[ins], px_ha,
+                          pi_eff, C.FLOOD_PREVALENCE, C.PREVALENCE_SCENARIOS)
+    (C.OUT / "metrics_exposure.json").write_text(json.dumps(expo, indent=2))
+    print(json.dumps(expo, indent=2))
 
     # ---- validation on independent points
     vs = prob[valid]
