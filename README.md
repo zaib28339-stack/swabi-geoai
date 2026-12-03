@@ -14,6 +14,31 @@ attached to every recommendation.
 | **Agentic AI** | LLM agent with tools (fetch report → geocode village → terrain check) builds flash-flood points from news and PDMA reports |
 | **SDSS** | Streamlit app: weights by sliders or **AHP pairwise comparison** (consistency check), ranking, **Monte Carlo weight sensitivity**, SHAP drivers per cell, water time series, decision-brief export |
 
+## Results
+
+| | Spatial block CV | |
+|---|---|---|
+| **XGBoost, engineered + AlphaEarth embeddings** | ROC-AUC 0.973, PR-AUC 0.952, F1 0.881 | selected model |
+| XGBoost, engineered factors only | ROC-AUC 0.903, PR-AUC 0.846 | |
+| Patch CNN | ROC-AUC 0.893, PR-AUC 0.817 | did not beat XGBoost |
+| AHP expert overlay | ROC-AUC 0.640 | data-driven model wins |
+
+* AlphaEarth foundation-model embeddings raised PR-AUC from 0.846 to 0.952.
+* Random CV gave PR-AUC 0.975 vs 0.952 under spatial CV (modest autocorrelation inflation).
+* Trained outside Swabi, tested inside Swabi: ROC-AUC 0.974.
+* Conformal coverage 88.5% against a 90% target.
+* Water forecast: XGBoost with lags (skill 0.22 vs climatology) beat LSTM and baselines.
+
+## Limitations
+
+* Flash floods are not captured: Gadoon 2025 scars sit at median percentile 43 (none in the top 20%).
+  The ranking reflects river and plain flooding.
+* Probabilities are inflated by the training class ratio (1 flooded : 2 dry); rankings are unaffected.
+* Susceptibility is not a forecast of when flooding occurs.
+* Prithvi / TerraMind fine-tuning is future work; the news agent is implemented but was not used in the results.
+
+**Live app:** https://sir-shahid-number-dedoplss.streamlit.app/
+
 ## Repository
 
 ```
