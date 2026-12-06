@@ -1,0 +1,50 @@
+{
+  "prevalence_used": 0.05,
+  "training_effective_prior": 0.5,
+  "raw_mean_score": 0.2077,
+  "raw_share_score_above_0_5": 0.2022,
+  "total_people": 1332554,
+  "total_cropland_ha": 75461,
+  "scenarios": [
+    {
+      "prevalence": 0.01,
+      "mean_probability": 0.0879,
+      "expected_flooded_km2": 126.2,
+      "expected_people": 75716,
+      "expected_cropland_ha": 9125,
+      "share_pixels_p_above_0_5": 0.0853
+    },
+    {
+      "prevalence": 0.02,
+      "mean_probability": 0.1035,
+      "expected_flooded_km2": 148.5,
+      "expected_people": 90666,
+      "expected_cropland_ha": 10701,
+      "share_pixels_p_above_0_5": 0.1009
+    },
+    {
+      "prevalence": 0.05,
+      "mean_probability": 0.1257,
+      "expected_flooded_km2": 180.5,
+      "expected_people": 112838,
+      "expected_cropland_ha": 12988,
+      "share_pixels_p_above_0_5": 0.1228
+    },
+    {
+      "prevalence": 0.1,
+      "mean_probability": 0.1445,
+      "expected_flooded_km2": 207.5,
+      "expected_people": 132081,
+      "expected_cropland_ha": 14939,
+      "share_pixels_p_above_0_5": 0.1411
+    },
+    {
+      "prevalence": 0.2,
+      "mean_probability": 0.1663,
+      "expected_flooded_km2": 238.8,
+      "expected_people": 154933,
+      "expected_cropland_ha": 17223,
+      "share_pixels_p_above_0_5": 0.1621
+    }
+  ]
+}
