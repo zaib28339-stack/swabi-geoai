@@ -1,0 +1,13 @@
+{
+  "n_points": 8,
+  "n_checked": 8,
+  "precision": 1.0,
+  "precision_ci95_wilson": [
+    0.676,
+    1.0
+  ],
+  "what_was_checked": "the geocoded pin lies at the named village or town in the named district (geocoding accuracy), not that flooding occurred there",
+  "by_confidence": {
+    "high": 1.0
+  }
+}

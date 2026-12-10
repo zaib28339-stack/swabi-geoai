@@ -27,7 +27,7 @@ import requests
 
 import config as C
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")   # model names change; override with GEMINI_MODEL
 UA = {"User-Agent": "swabi-geoai-sdss/1.0 (student research project)"}
 SEED_URLS = [
     "https://tribune.com.pk/story/2561878/Deadly-cloudburst,-floods-in-Swabi-kill-at-least-25",
@@ -130,13 +130,19 @@ Never invent coordinates: use only values returned by geocode. If nothing qualif
 def run_agent(urls):
     from google import genai
     from google.genai import types
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    http = None
+    if hasattr(types, "HttpRetryOptions"):          # retry 429/503 inside every request
+        http = types.HttpOptions(retry_options=types.HttpRetryOptions(
+            attempts=8, initial_delay=5.0, max_delay=60.0, exp_base=2.0,
+            http_status_codes=[429, 503]))
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=http)
     cfg = types.GenerateContentConfig(
         tools=[fetch_article, geocode, check_location], temperature=0,
         automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=25))
     recs, log = [], []
     for url in urls:
-        print(f"→ {url}")
+        time.sleep(8)                               # stay under free-tier requests per minute
+        print(f"-> {url}")
         try:
             resp = client.models.generate_content(model=MODEL, contents=PROMPT.format(url=url), config=cfg)
             txt = resp.text or ""
@@ -155,12 +161,28 @@ def run_agent(urls):
         print("no points extracted"); return
     df = df.dropna(subset=["lon", "lat"])
     df = df.rename(columns={"lon": "longitude", "lat": "latitude"})
-    df = df[df.inside_study_area.astype(bool)]
-    df = df.drop_duplicates(subset=["place", "district", "date"])
+    inside = df["inside_study_area"].astype(str).str.strip().str.lower().isin(["true", "1"])
+    df = df[inside]
+    # one row per location: the same village is often reported with and without a date
+    rank = {"high": 0, "medium": 1, "low": 2}
+    df = (df.assign(_r=df["geocode_confidence"].map(rank).fillna(3),
+                    _k=df["longitude"].round(4).astype(str) + "," + df["latitude"].round(4).astype(str))
+            .sort_values("_r").drop_duplicates("_k").drop(columns=["_r", "_k"]))
     df["verified"] = ""                                  # fill by hand: 1 correct / 0 wrong
     df.to_csv(C.NEWS_CSV, index=False)
     (C.OUT / "agent_log.json").write_text(json.dumps(log, indent=2))
-    print(f"{len(df)} points → {C.NEWS_CSV}. Hand-check a sample in the 'verified' column, then run --evaluate.")
+    print(f"{len(df)} distinct locations -> {C.NEWS_CSV}. Mark each in the 'verified' column (1 = pin at the "
+          f"named place, 0 = wrong place), then run --evaluate.")
+
+
+def wilson(k, n, z=1.96):
+    """95 % Wilson score interval for a proportion k / n."""
+    if n == 0:
+        return [None, None]
+    p, d = k / n, 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(float(c - h), 3), round(float(c + h), 3)]
 
 
 def evaluate():
@@ -169,8 +191,12 @@ def evaluate():
     if v.empty:
         print("fill the 'verified' column (1/0) for a sample first"); return
     rep = {"n_points": int(len(df)), "n_checked": int(len(v)), "precision": round(float(v.mean()), 3),
+           "precision_ci95_wilson": wilson(int(v.sum()), int(len(v))),
+           "what_was_checked": "the geocoded pin lies at the named village or town in the named district "
+                               "(geocoding accuracy), not that flooding occurred there",
            "by_confidence": df.loc[v.index].assign(v=v).groupby("geocode_confidence")["v"].mean().round(3).to_dict()}
     (C.OUT / "metrics_agent.json").write_text(json.dumps(rep, indent=2))
+    df.to_csv(C.OUT / "news_points_verified.csv", index=False)     # data/raw is not in git; keep the evidence
     print(rep)
 
 

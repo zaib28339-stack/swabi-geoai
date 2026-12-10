@@ -9,74 +9,161 @@
   "test_scores": {
     "persistence": {
       "h1": {
-        "mae": 0.0572,
-        "rmse": 0.0736
+        "mae": 0.0575,
+        "rmse": 0.0738
       },
       "h2": {
-        "mae": 0.0914,
-        "rmse": 0.1157
+        "mae": 0.0916,
+        "rmse": 0.1158
       },
       "h3": {
-        "mae": 0.1234,
-        "rmse": 0.1551
+        "mae": 0.1226,
+        "rmse": 0.1543
       }
     },
     "climatology": {
       "h1": {
-        "mae": 0.0819,
-        "rmse": 0.1133
+        "mae": 0.0757,
+        "rmse": 0.1028
       },
       "h2": {
-        "mae": 0.0857,
-        "rmse": 0.1194
+        "mae": 0.0789,
+        "rmse": 0.1077
       },
       "h3": {
-        "mae": 0.0875,
-        "rmse": 0.1226
+        "mae": 0.0818,
+        "rmse": 0.1137
       }
     },
     "xgboost_lags": {
       "h1": {
-        "mae": 0.0508,
-        "rmse": 0.0704
+        "mae": 0.0459,
+        "rmse": 0.0608
       },
       "h2": {
-        "mae": 0.0672,
-        "rmse": 0.0916
+        "mae": 0.0626,
+        "rmse": 0.0833
       },
       "h3": {
-        "mae": 0.0818,
-        "rmse": 0.1111
+        "mae": 0.0784,
+        "rmse": 0.1052
+      }
+    },
+    "xgboost_no_rain": {
+      "h1": {
+        "mae": 0.0507,
+        "rmse": 0.0675
+      },
+      "h2": {
+        "mae": 0.0673,
+        "rmse": 0.0875
+      },
+      "h3": {
+        "mae": 0.0826,
+        "rmse": 0.1099
       }
     },
     "lstm": {
       "h1": {
-        "mae": 0.0531,
-        "rmse": 0.0712
+        "mae": 0.048,
+        "rmse": 0.0624
       },
       "h2": {
-        "mae": 0.0686,
-        "rmse": 0.0927
+        "mae": 0.0655,
+        "rmse": 0.0857
       },
       "h3": {
         "mae": 0.085,
-        "rmse": 0.114
+        "rmse": 0.1121
       }
     }
   },
   "mean_mae": {
-    "persistence": 0.0907,
-    "climatology": 0.085,
-    "xgboost_lags": 0.0666,
-    "lstm": 0.0689
+    "persistence": 0.0906,
+    "climatology": 0.0788,
+    "xgboost_lags": 0.0623,
+    "xgboost_no_rain": 0.0669,
+    "lstm": 0.0662
   },
   "skill_vs_climatology": {
-    "persistence": -0.066,
+    "persistence": -0.149,
     "climatology": 0.0,
-    "xgboost_lags": 0.217,
-    "lstm": 0.19
+    "xgboost_lags": 0.209,
+    "xgboost_no_rain": 0.151,
+    "lstm": 0.16
   },
   "selected_forecaster": "xgboost_lags",
+  "selected_on": "validation (2024) mean MAE",
+  "best_without_rainfall": "xgboost_no_rain",
+  "lstm_val_mae_by_epoch": [
+    0.0655,
+    0.0681,
+    0.0717,
+    0.0748,
+    0.0718,
+    0.0723,
+    0.0699,
+    0.0708,
+    0.0706,
+    0.0708,
+    0.0702,
+    0.071,
+    0.0705,
+    0.0706,
+    0.0714
+  ],
+  "rain_missing_from": "2026-10-01",
+  "current_forecast_by": {
+    "xgboost_no_rain": 1452
+  },
+  "val_mean_mae": {
+    "persistence": 0.1058,
+    "climatology": 0.0642,
+    "xgboost_lags": 0.0569,
+    "xgboost_no_rain": 0.0627,
+    "lstm": 0.0655
+  },
+  "val_skill": {
+    "persistence": -0.648,
+    "climatology": 0.0,
+    "xgboost_lags": 0.114,
+    "xgboost_no_rain": 0.024,
+    "lstm": -0.02
+  },
+  "skill_ci95_cell_bootstrap": {
+    "skill_persistence": [
+      -0.1666,
+      -0.1341
+    ],
+    "skill_xgboost_lags": [
+      0.2017,
+      0.2171
+    ],
+    "skill_xgboost_no_rain": [
+      0.1433,
+      0.16
+    ],
+    "skill_lstm": [
+      0.1513,
+      0.1686
+    ],
+    "mae_xgboost_minus_lstm": [
+      -0.0041,
+      -0.0037
+    ]
+  },
+  "windows": {
+    "windows_possible": 448668,
+    "windows_dropped_for_gaps": 0,
+    "share_dropped_for_gaps": 0.0,
+    "windows_dropped_for_missing_rain": 2904,
+    "train": 297660,
+    "val": 49368,
+    "test": 92928,
+    "purged_at_split_dates": 5808
+  },
+  "cells_with_current_model_forecast": 1452,
+  "cells_total": 1452,
   "split": {
     "train_end": "2023-12-31",
     "val_end": "2024-12-31"

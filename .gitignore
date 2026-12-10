@@ -11,3 +11,6 @@ outputs/models/
 .env
 .venv/
 results/
+agent_log.txt
+patch_*.py
+*.log

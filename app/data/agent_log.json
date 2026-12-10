@@ -1,0 +1,52 @@
+[
+  {
+    "url": "https://tribune.com.pk/story/2561878/Deadly-cloudburst,-floods-in-Swabi-kill-at-least-25",
+    "n_points": 1,
+    "tool_turns": 7
+  },
+  {
+    "url": "https://tribune.com.pk/story/2562034/rain-fury-claims-25-lives-in-swabi",
+    "n_points": 6,
+    "tool_turns": 7
+  },
+  {
+    "url": "https://tribune.com.pk/story/2562272/1",
+    "n_points": 1,
+    "tool_turns": 7
+  },
+  {
+    "url": "https://www.dawn.com/news/1931756",
+    "n_points": 4,
+    "tool_turns": 7
+  },
+  {
+    "url": "https://www.dawn.com/news/1932015",
+    "n_points": 0,
+    "tool_turns": 7
+  },
+  {
+    "url": "https://www.dawn.com/news/1931941",
+    "n_points": 1,
+    "tool_turns": 7
+  },
+  {
+    "url": "https://www.nation.com.pk/19-Aug-2025/cloudbursts-flash-floods-sweep-swabi-areas-killing-25-persons",
+    "n_points": 0,
+    "tool_turns": 7
+  },
+  {
+    "url": "https://english.aaj.tv/news/amp/330429975",
+    "n_points": 1,
+    "tool_turns": 7
+  },
+  {
+    "url": "https://arynews.tv/swabi-roof-collapse-kills-four-dead-amid-kp-floods",
+    "n_points": 0,
+    "tool_turns": 9
+  },
+  {
+    "url": "https://www.chronicle.lu/category/international-news/56354-pakistan-villagers-say-floods-hit-in-seconds-as-toll-rises",
+    "n_points": 1,
+    "tool_turns": 9
+  }
+]

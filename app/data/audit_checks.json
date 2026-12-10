@@ -1,0 +1,99 @@
+{
+  "population": {
+    "pixels_inside_swabi": 177243,
+    "area_km2": 1435.7,
+    "area_km2_official": 1543,
+    "pop_missing_pixels": 996,
+    "pop_missing_share": 0.0056,
+    "pop_total_stack": 1332568,
+    "pop_census_2017": 1625477,
+    "pop_census_2023": 1894600,
+    "crop_ha_stack": 75463,
+    "built_ha_stack": 12065,
+    "pop_vs_census_2017": 0.82,
+    "pop_vs_census_2023": 0.703
+  },
+  "slope_coupling": {
+    "max_slope_deg": 5.0,
+    "share_of_dry_points_steeper": 0.272,
+    "share_of_flooded_points_steeper": 0.116,
+    "single_factor_auc": [
+      {
+        "factor": "elev",
+        "auc": 0.736,
+        "flooded_has": "lower"
+      },
+      {
+        "factor": "dist_water",
+        "auc": 0.729,
+        "flooded_has": "lower"
+      },
+      {
+        "factor": "slope",
+        "auc": 0.682,
+        "flooded_has": "lower"
+      },
+      {
+        "factor": "rough",
+        "auc": 0.644,
+        "flooded_has": "lower"
+      },
+      {
+        "factor": "spi_log",
+        "auc": 0.622,
+        "flooded_has": "lower"
+      },
+      {
+        "factor": "twi",
+        "auc": 0.617,
+        "flooded_has": "higher"
+      },
+      {
+        "factor": "hand",
+        "auc": 0.603,
+        "flooded_has": "lower"
+      },
+      {
+        "factor": "rain_max1d",
+        "auc": 0.576,
+        "flooded_has": "higher"
+      }
+    ],
+    "all_points": {
+      "engineered": {
+        "roc_auc": 0.902,
+        "pr_auc": 0.844,
+        "n": 15000,
+        "flooded": 5000
+      },
+      "both": {
+        "roc_auc": 0.973,
+        "pr_auc": 0.953,
+        "n": 15000,
+        "flooded": 5000
+      }
+    },
+    "flat_terrain_only": {
+      "engineered": {
+        "roc_auc": 0.908,
+        "pr_auc": 0.867,
+        "n": 11704,
+        "flooded": 4419
+      },
+      "both": {
+        "roc_auc": 0.975,
+        "pr_auc": 0.963,
+        "n": 11704,
+        "flooded": 4419
+      }
+    }
+  },
+  "event_overlap": {
+    "flooded_2025_within_1km_of_flooded_2022": 0.368,
+    "flooded_2025_within_5km_of_flooded_2022": 0.822,
+    "flooded_2022_within_1km_of_flooded_2025": 0.294,
+    "flooded_2022_within_5km_of_flooded_2025": 0.762,
+    "flooded_2022_share_inside_swabi": 0.107,
+    "flooded_2025_share_inside_swabi": 0.673
+  }
+}

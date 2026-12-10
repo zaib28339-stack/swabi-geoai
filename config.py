@@ -54,3 +54,14 @@ CONFORMAL_ALPHA = 0.10       # 90 % coverage
 # ASSUMPTION: replace with a measured value (share of flooded pixels in the Sentinel-1 labels).
 FLOOD_PREVALENCE = 0.05
 PREVALENCE_SCENARIOS = [0.01, 0.02, 0.05, 0.10, 0.20]
+
+# ---- Flood-label domain. gee/export.py (s1_flood) keeps Sentinel-1 flood pixels only where the
+# 30 m slope is below 5 deg, so steeper ground is labelled dry by construction. 1 km cells that are
+# mostly this steep lie outside what the flood model can assess (flash floods in the hills).
+LABEL_MAX_SLOPE_DEG = 5.0
+STEEP_CELL_SHARE = 0.5       # a cell is flagged when at least this share of its pixels is that steep
+
+# ---- Population reference: Pakistan Bureau of Statistics census, Swabi District.
+# The maps use WorldPop 2020 (band "pop"), which sums to less than these totals.
+CENSUS_POP_2017 = 1_625_477
+CENSUS_POP_2023 = 1_894_600

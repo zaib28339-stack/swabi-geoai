@@ -1,0 +1,9 @@
+place,district,date,event_type,longitude,latitude,geocode_confidence,inside_study_area,evidence,source_url,verified
+Bada,Swabi,,flash,72.7020937,34.1670786,high,True,"The floods also affected Dalori Bala, Bada, Kola Gar...","https://tribune.com.pk/story/2561878/Deadly-cloudburst,-floods-in-Swabi-kill-at-least-25",1
+Gadoon-Amazai,Swabi,,flash,72.6428157,34.1204957,high,True,Flash floods triggered by a powerful cloudburst struck Gadoon-Amazai,https://tribune.com.pk/story/2562034/rain-fury-claims-25-lives-in-swabi,1
+Topi,Swabi,,flash,72.6220803,34.067924,high,True,The causeway linking Topi with Marghuz and Zaida was swept away,https://tribune.com.pk/story/2562034/rain-fury-claims-25-lives-in-swabi,1
+Marghuz,Swabi,,flash,72.531734,34.070288,high,True,The causeway linking Topi with Marghuz and Zaida was swept away,https://tribune.com.pk/story/2562034/rain-fury-claims-25-lives-in-swabi,1
+Zaida,Swabi,,flash,72.4670261,34.0606768,high,True,The causeway linking Topi with Marghuz and Zaida was swept away,https://tribune.com.pk/story/2562034/rain-fury-claims-25-lives-in-swabi,1
+Pabbi,Nowshera,,urban,71.7972028,34.0091192,high,True,Stormy downpour resulted in roof collapse in Pabbi Choky Mamrez area,https://tribune.com.pk/story/2562034/rain-fury-claims-25-lives-in-swabi,1
+Dalori,Swabi,2025-05-19,flash,72.7332737,34.1735276,high,True,12 houses had been submerged in Dalori village due to a cloudburst,https://www.dawn.com/news/1931756,1
+Gadoon,Swabi,,flash,72.6794001,34.1827475,high,True,Gadoon is facing a flood situation with people rescued from rooftops.,https://english.aaj.tv/news/amp/330429975,1

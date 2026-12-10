@@ -9,7 +9,6 @@ Writes
 """
 import json
 
-import geopandas as gpd
 import joblib
 import numpy as np
 import pandas as pd
@@ -19,7 +18,7 @@ from rasterio.features import rasterize
 
 import config as C
 from src import ahp
-from src.data import read_stack
+from src.data import read_grid, read_stack
 from src.prevalence import scenario_table, shift_probs, training_prior
 from src.train_tabular import conformal_label
 
@@ -104,7 +103,7 @@ def run():
         drivers = g
 
     # ---- aggregate to 1 km decision cells
-    grid = gpd.read_file(C.GRID_GEOJSON).to_crs(prof["crs"])
+    grid = read_grid().to_crs(prof["crs"])
     grid["idx"] = np.arange(len(grid))
     cell = rasterize(zip(grid.geometry, grid.idx), out_shape=(h, w), transform=prof["transform"],
                      fill=-1, dtype="int32").ravel()

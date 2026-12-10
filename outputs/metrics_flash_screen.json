@@ -1,0 +1,188 @@
+{
+  "setup": {
+    "domain": "elev>500 m and slope>5 deg",
+    "buffer_m": 300,
+    "scar_points": 400,
+    "distinct_pixels": 68,
+    "scar_pixels_in_hills": 56,
+    "reference_pixels": 31184,
+    "blocks": 2,
+    "caveat": "scar pixels come from one small area and one storm; labels are NDVI-loss pixels, not verified flash floods; no model was trained; reference pixels may include unmapped scars"
+  },
+  "factors": [
+    {
+      "factor": "dist_river",
+      "auc": 0.027,
+      "strength": 0.947,
+      "direction": "lower = more scars",
+      "scar_median": 90.0,
+      "hill_median": 3514.612
+    },
+    {
+      "factor": "tpi",
+      "auc": 0.08,
+      "strength": 0.84,
+      "direction": "lower = more scars",
+      "scar_median": -57.422,
+      "hill_median": 3.996
+    },
+    {
+      "factor": "ndvi",
+      "auc": 0.092,
+      "strength": 0.816,
+      "direction": "lower = more scars",
+      "scar_median": 0.193,
+      "hill_median": 0.5
+    },
+    {
+      "factor": "hand",
+      "auc": 0.111,
+      "strength": 0.778,
+      "direction": "lower = more scars",
+      "scar_median": 16.45,
+      "hill_median": 98.3
+    },
+    {
+      "factor": "elev",
+      "auc": 0.118,
+      "strength": 0.763,
+      "direction": "lower = more scars",
+      "scar_median": 543.57,
+      "hill_median": 719.708
+    },
+    {
+      "factor": "dist_water",
+      "auc": 0.245,
+      "strength": 0.51,
+      "direction": "lower = more scars",
+      "scar_median": 5709.85,
+      "hill_median": 9136.219
+    },
+    {
+      "factor": "rain_mean",
+      "auc": 0.74,
+      "strength": 0.48,
+      "direction": "higher = more scars",
+      "scar_median": 986.13,
+      "hill_median": 972.557
+    },
+    {
+      "factor": "rain_max1d",
+      "auc": 0.729,
+      "strength": 0.458,
+      "direction": "higher = more scars",
+      "scar_median": 67.468,
+      "hill_median": 66.65
+    },
+    {
+      "factor": "upa_log",
+      "auc": 0.714,
+      "strength": 0.428,
+      "direction": "higher = more scars",
+      "scar_median": -3.465,
+      "hill_median": -3.722
+    },
+    {
+      "factor": "twi",
+      "auc": 0.712,
+      "strength": 0.424,
+      "direction": "higher = more scars",
+      "scar_median": 6.619,
+      "hill_median": 5.817
+    },
+    {
+      "factor": "slope",
+      "auc": 0.338,
+      "strength": 0.324,
+      "direction": "lower = more scars",
+      "scar_median": 18.711,
+      "hill_median": 23.316
+    },
+    {
+      "factor": "sand",
+      "auc": 0.646,
+      "strength": 0.293,
+      "direction": "higher = more scars",
+      "scar_median": 287.0,
+      "hill_median": 280.0
+    },
+    {
+      "factor": "spi_log",
+      "auc": 0.617,
+      "strength": 0.235,
+      "direction": "higher = more scars",
+      "scar_median": 4.576,
+      "hill_median": 4.146
+    },
+    {
+      "factor": "clay",
+      "auc": 0.398,
+      "strength": 0.203,
+      "direction": "lower = more scars",
+      "scar_median": 256.0,
+      "hill_median": 263.0
+    },
+    {
+      "factor": "aspect_sin",
+      "auc": 0.409,
+      "strength": 0.183,
+      "direction": "lower = more scars",
+      "scar_median": -0.419,
+      "hill_median": -0.144
+    },
+    {
+      "factor": "rough",
+      "auc": 0.421,
+      "strength": 0.157,
+      "direction": "lower = more scars",
+      "scar_median": 21.654,
+      "hill_median": 24.278
+    },
+    {
+      "factor": "aspect_cos",
+      "auc": 0.519,
+      "strength": 0.038,
+      "direction": "higher = more scars",
+      "scar_median": -0.153,
+      "hill_median": -0.176
+    }
+  ],
+  "ahp_auc": 0.959,
+  "land_cover": [
+    {
+      "code": 10.0,
+      "hill_share": 0.638,
+      "scar_share": 0.143
+    },
+    {
+      "code": 20.0,
+      "hill_share": 0.217,
+      "scar_share": 0.054
+    },
+    {
+      "code": 30.0,
+      "hill_share": 0.1,
+      "scar_share": 0.482
+    },
+    {
+      "code": 40.0,
+      "hill_share": 0.038,
+      "scar_share": 0.018
+    },
+    {
+      "code": 50.0,
+      "hill_share": 0.006,
+      "scar_share": 0.0
+    },
+    {
+      "code": 60.0,
+      "hill_share": 0.001,
+      "scar_share": 0.304
+    },
+    {
+      "code": 80.0,
+      "hill_share": 0.0,
+      "scar_share": 0.0
+    }
+  ]
+}

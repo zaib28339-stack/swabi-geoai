@@ -5,7 +5,12 @@
     "share_in_top20pct": 0.0,
     "share_in_top10pct": 0.0
   },
-  "news_agent_points": null,
+  "news_agent_points": {
+    "n_points": 7,
+    "median_percentile": 42.9,
+    "share_in_top20pct": 0.0,
+    "share_in_top10pct": 0.0
+  },
   "ahp_flash_flood_scars_2025": {
     "n_points": 400,
     "median_percentile": 38.5,

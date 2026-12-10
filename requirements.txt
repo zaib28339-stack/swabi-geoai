@@ -3,7 +3,7 @@ geemap
 numpy
 pandas
 scipy
-scikit-learn>=1.4
+scikit-learn==1.6.1        # outputs/models/final.joblib was saved with 1.6.1 and does not load in later versions
 xgboost>=2.0
 optuna
 shap

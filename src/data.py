@@ -74,3 +74,19 @@ def read_stack(path):
     if nod is not None:
         arr[arr == nod] = np.nan
     return arr, prof
+
+
+def read_grid(path=None):
+    """Read the 1 km decision grid (cell_id = "ix,iy", 1 km indices in UTM 43N / EPSG:32643).
+
+    Earth Engine sometimes exports the grid with null geometry; the squares are then rebuilt
+    from the cell_id indices, which is exact for coveringGrid cells.
+    """
+    import geopandas as gpd
+    from shapely.geometry import box
+    g = gpd.read_file(path or C.GRID_GEOJSON)
+    if g.geometry.isna().any() or g.geometry.is_empty.any():
+        ij = g["cell_id"].astype(str).str.split(",", expand=True).astype(int)
+        geom = [box(i * 1000, j * 1000, (i + 1) * 1000, (j + 1) * 1000) for i, j in zip(ij[0], ij[1])]
+        g = gpd.GeoDataFrame(g.drop(columns="geometry"), geometry=geom, crs="EPSG:32643")
+    return g
