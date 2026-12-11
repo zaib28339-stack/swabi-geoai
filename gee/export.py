@@ -229,6 +229,15 @@ def export_grid(swabi, folder):
     return _drive_table(grid(swabi), "grid", folder, fmt="GeoJSON")
 
 
+def dekad_rain(chirps, d0):
+    """CHIRPS rainfall summed over the 10 days from d0, or a fully masked band (exported as missing) when
+    any of those days is not yet in Earth Engine. CHIRPS daily arrives months late, and the sum of an
+    empty or partial collection would read as no rain (a fake drought) or too little rain."""
+    days = chirps.filterDate(d0, d0.advance(10, "day"))
+    empty = ee.Image.constant(0).toFloat().updateMask(ee.Image.constant(0))
+    return ee.Image(ee.Algorithms.If(days.size().eq(10), days.sum().toFloat(), empty)).rename("rain")
+
+
 def export_wapor(swabi, folder, start="2018-01-01", end="2026-12-01"):
     cells = grid(swabi)
     g = swabi.geometry()
@@ -244,11 +253,7 @@ def export_wapor(swabi, folder, start="2018-01-01", end="2026-12-01"):
         img = ee.Image(img)
         d0 = ee.Date(img.get("system:time_start"))
         r = ee.Image(img.get("ret")).select(0).rename("ret").resample("bilinear")
-        days = chirps.filterDate(d0, d0.advance(10, "day"))
-        # CHIRPS reaches Earth Engine months late and the sum of an empty collection is 0 (a fake
-        # drought), so a dekad without rainfall data gets a fully masked band and exports as missing.
-        empty = ee.Image.constant(0).toFloat().updateMask(ee.Image.constant(0))
-        rain = ee.Image(ee.Algorithms.If(days.size().gt(0), days.sum(), empty)).rename("rain").resample("bilinear")
+        rain = dekad_rain(chirps, d0).resample("bilinear")
         stack = img.select(0).rename("aeti").toFloat().addBands(r.toFloat()).addBands(rain).updateMask(crop)
         fc = stack.reduceRegions(collection=cells, reducer=ee.Reducer.mean(), scale=100, tileScale=8)
         return fc.map(lambda f: f.set("start", d0.format("YYYY-MM-dd")))
