@@ -25,6 +25,8 @@ def load_cells():
         g["rainfed"] = 1 - g["irrigated"]
     if "hill_cell" in g:
         g["hill_cell"] = g["hill_cell"].astype(str).str.lower().eq("true")
+    if "date_now" in g:          # GeoJSON dates come back as timestamps; show the date only
+        g["date_now"] = pd.to_datetime(g["date_now"], errors="coerce").dt.strftime("%Y-%m-%d")
     return g
 
 
@@ -40,6 +42,8 @@ FCST_LABEL = {"xgboost_lags": "XGBoost (relative ET and rainfall lags)",
               "climatology": "climatology (2018–23 average)"}
 
 
+FCST_NAME = {"persistence": "Persistence", "climatology": "Climatology", "xgboost_lags": "XGBoost with rainfall",
+             "xgboost_no_rain": "XGBoost without rainfall", "lstm": "LSTM"}
 FCST_SHORT = {"xgboost_lags": "XGBoost with rainfall lags", "xgboost_no_rain": "XGBoost without rainfall",
               "lstm": "the LSTM", "persistence": "persistence", "climatology": "climatology"}
 
@@ -424,10 +428,16 @@ with tab_ev:
         if ci:
             tw["95 % interval of test skill"] = [fmt_ci(ci.get(f"skill_{k}")) if k != "climatology" else "reference"
                                                  for k in tw.index]
+        tw.index = [FCST_NAME.get(k, k) for k in tw.index]
         st.dataframe(tw, width="stretch")
-        line = f"Forecaster used in the app: **{wa['selected_forecaster']}**"
+        sel = wa["selected_forecaster"]
         if wa.get("selected_on"):
-            line += f" (chosen on {wa['selected_on']}, test reported once)"
+            line = f"Forecaster selected on 2024 validation: **{FCST_NAME.get(sel, sel)}** (test reported once)"
+        else:
+            line = f"Forecaster used in the app: **{FCST_NAME.get(sel, sel)}**"
+        nr = wa.get("best_without_rainfall")
+        if wa.get("rain_missing_from") and nr:
+            line += f"; today's forecast uses **{FCST_NAME.get(nr, nr)}** because recent rainfall is not yet published"
         line += f" · irrigated cells: {wa['share_irrigated']:.0%}"
         st.write(line)
         if ci.get("mae_xgboost_minus_lstm"):
@@ -438,6 +448,7 @@ with tab_ev:
             ph = pd.DataFrame({k: {f"{h[1]} dekad{'s' if h[1] != '1' else ''} ahead":
                                    round(1 - v[h]["mae"] / ts_["climatology"][h]["mae"], 3) for h in v}
                                for k, v in ts_.items() if k != "climatology"}).T
+            ph.index = [FCST_NAME.get(k, k) for k in ph.index]
             st.write("Test skill over climatology by lead time (the app uses the 1-dekad forecast):")
             st.dataframe(ph, width="stretch")
         if wa.get("lstm_val_mae_by_epoch"):
@@ -452,10 +463,12 @@ with tab_ev:
                        f"rainfall input ({by}).")
         if wa.get("windows"):
             wi = wa["windows"]
+            nq, nt = wa.get("cells_with_current_model_forecast"), wa.get("cells_total")
+            cov = (f"All {nt:,} cells have a current model forecast." if nq is not None and nq == nt else
+                   f"{nq} of {nt} cells have a current model forecast; the rest use climatology.")
             st.caption(f"Only windows of consecutive dekads are used ({wi['share_dropped_for_gaps']:.0%} dropped for data "
-                       f"gaps); {wi['purged_at_split_dates']} windows whose targets crossed a split date were removed. "
-                       f"{wa.get('cells_with_current_model_forecast', 'n/a')} of {wa.get('cells_total', 'n/a')} cells have a "
-                       f"current model forecast; the rest use climatology.")
+                       f"gaps); {wi['purged_at_split_dates']:,} windows whose targets crossed a split date were removed. "
+                       + cov)
     figs = D / "figures"
     for name, cap in [("roc_pr_calibration", "ROC, precision–recall and calibration"),
                       ("featureset_comparison", "Engineered factors vs AlphaEarth embeddings"),

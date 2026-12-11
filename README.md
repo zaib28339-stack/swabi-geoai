@@ -16,6 +16,10 @@ limitations attached to every recommendation.
 
 **Live app:** https://sir-shahid-number-dedoplss.streamlit.app/
 
+| Map and ranking | Weight sensitivity | Limitations |
+|---|---|---|
+| ![Flood priority cells over the ML susceptibility layer, with hill cells outside the flood model's domain outlined](docs/screenshots/map.png) | ![Monte Carlo weight sensitivity: share of draws in which each priority cell stays in the top set](docs/screenshots/sensitivity.png) | ![Limitations tab stating each limitation with its numbers](docs/screenshots/limitations.png) |
+
 ## Results
 
 ### Flood susceptibility (spatial block CV: 15,000 samples, 95 blocks of 10 km)
@@ -54,7 +58,7 @@ people in Swabi, 70 % of the 2023 census (1.89 million); scaled evenly to the ce
 
 ### Flash floods in the hills
 
-* **401 of 1,551 cells (26 %, about 168,000 people) are mostly steep** (at least half their pixels ≥ 5°). The flood
+* **401 of 1,551 cells (26 %, about 168,000 people by WorldPop) are mostly steep** (at least half their pixels ≥ 5°). The flood
   labels treat such ground as dry, so the model cannot assess these cells; the app outlines them and warns.
 * **Two independent checks agree:** the 400 Sentinel-2 scar points of the August 2025 Gadoon cloudburst sit at a
   median percentile of 43 within Swabi (none in the top 20 %), and the 7 news-reported places inside the map at 43
@@ -165,7 +169,8 @@ Test the pipeline without Earth Engine (synthetic data, numbers meaningless):
 * **Honest time-series evaluation.** Forecast windows never bridge missing dekads, no training target crosses a
   split date, the forecaster is chosen on 2024 and the 2025–26 test is reported once with intervals.
 * **Missing is not zero.** CHIRPS rainfall reaches Earth Engine months late; dekads without published rainfall
-  are kept as missing (the export masks them, and `src/water.py` detects them in older exports), never as a
+  are kept as missing (`src/water.py` detects them in existing exports; `gee/export.py` now masks them, a change not
+  yet re-run in Earth Engine), never as a
   drought, and the current forecast falls back to a model that needs no rainfall.
 * **Baselines first.** Every complex model (CNN, LSTM, foundation-model features) must beat a simple baseline
   under the same evaluation to be used.
