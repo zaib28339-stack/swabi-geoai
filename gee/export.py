@@ -229,13 +229,22 @@ def export_grid(swabi, folder):
     return _drive_table(grid(swabi), "grid", folder, fmt="GeoJSON")
 
 
+def dekad_end(d0):
+    """End (exclusive) of the WaPOR dekad starting at d0: dekads start on days 1, 11 and 21, and the third
+    one runs to the end of the month (8-11 days)."""
+    first_of_next = ee.Date.fromYMD(d0.get("year"), d0.get("month"), 1).advance(1, "month")
+    return ee.Date(ee.Algorithms.If(ee.Number(d0.get("day")).lt(21), d0.advance(10, "day"), first_of_next))
+
+
 def dekad_rain(chirps, d0):
-    """CHIRPS rainfall summed over the 10 days from d0, or a fully masked band (exported as missing) when
-    any of those days is not yet in Earth Engine. CHIRPS daily arrives months late, and the sum of an
-    empty or partial collection would read as no rain (a fake drought) or too little rain."""
-    days = chirps.filterDate(d0, d0.advance(10, "day"))
+    """CHIRPS rainfall summed over the WaPOR dekad starting at d0 (its true 8-11 days), or a fully masked band
+    (exported as missing) when any of those days is not yet in Earth Engine. CHIRPS daily arrives months late,
+    and the sum of an empty or partial collection would read as no rain (a fake drought) or too little rain."""
+    end = dekad_end(d0)
+    days = chirps.filterDate(d0, end)
+    n_days = end.difference(d0, "day").round()
     empty = ee.Image.constant(0).toFloat().updateMask(ee.Image.constant(0))
-    return ee.Image(ee.Algorithms.If(days.size().eq(10), days.sum().toFloat(), empty)).rename("rain")
+    return ee.Image(ee.Algorithms.If(days.size().eq(n_days), days.sum().toFloat(), empty)).rename("rain")
 
 
 def export_wapor(swabi, folder, start="2018-01-01", end="2026-12-01"):
