@@ -81,10 +81,15 @@ def export_mod16(swabi, folder=GAPS_FOLDER, start="2018-01-01", end="2025-01-01"
 
     def per_image(img):
         et = img.updateMask(img.lt(32700)).multiply(0.1).rename("et").updateMask(crop)   # mm per composite
-        fc = et.reduceRegions(collection=cells, reducer=ee.Reducer.mean(), scale=100, tileScale=8)
+        # a single-band image would name the output "mean"; setOutputs keeps the column called "et"
+        fc = et.reduceRegions(collection=cells, reducer=ee.Reducer.mean().setOutputs(["et"]), scale=100, tileScale=8)
         return fc.map(lambda f: f.set("start", ee.Date(img.get("system:time_start")).format("YYYY-MM-dd")))
 
     fc = ee.FeatureCollection(col.map(per_image)).flatten()
+    probe = ee.Feature(per_image(ee.Image(col.filterDate("2020-07-01", "2020-07-09").first()))
+                       .filter(ee.Filter.notNull(["et"])).first()).toDictionary(["cell_id", "et"]).getInfo()
+    assert probe.get("et") is not None, f"MOD16 test cell has no et value: {probe}"
+    print("MOD16 check, one cropland cell, July 2020 composite:", probe)
     return _drive_table(fc, "mod16_grid", folder, selectors=["cell_id", "start", "et"])
 
 
