@@ -3,7 +3,7 @@
 Two tests, both XGBoost with fixed parameters (no tuning, so no tuning leakage):
 
   A) event transfer      : train on event A (all blocks), test on event B (all blocks)
-  B) event + space transfer: GroupKFold over 10 km blocks; train on event A in the
+  B) event + space transfer: the spatial folds over 10 km blocks (data/spatial_folds.csv); train on event A in the
                            training blocks, test on event B in the held-out blocks.
                            This is the strict test: new event AND new places.
 
@@ -20,12 +20,11 @@ import numpy as np
 import pandas as pd
 from sklearn.base import clone
 from sklearn.metrics import average_precision_score, roc_auc_score
-from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
 import config as C
-from src.data import drop_collinear, load_points, make_preprocessor
+from src.data import drop_collinear, fold_splits, load_points, make_preprocessor
 
 PARAMS = dict(n_estimators=300, max_depth=6, learning_rate=0.08, subsample=0.8,
               colsample_bytree=0.7, min_child_weight=3)
@@ -63,7 +62,7 @@ def run(fast=False):
                              roc_auc=roc, pr_auc=pr))
             # B) event + spatial transfer
             p = pd.Series(np.nan, index=dB.index)
-            for tr_b, te_b in GroupKFold(C.N_FOLDS).split(df, df.label, df.block):
+            for tr_b, te_b in fold_splits(df):
                 blocks_tr = set(df.block.iloc[tr_b]); blocks_te = set(df.block.iloc[te_b])
                 tr = dA[dA.block.isin(blocks_tr)]
                 te = dB[dB.block.isin(blocks_te)]

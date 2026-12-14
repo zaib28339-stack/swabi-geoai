@@ -7,8 +7,9 @@ Task, same as the XGBoost model: from PRE-event inputs only, predict where the 2
            plus historical MODIS floods for 2022). Steep ground (>= 5 deg), permanent water and areas
            outside the valley are ignored (-1), matching the flood model's stated domain.
 
-Splits use the same 10 km blocks and GroupKFold as the tabular models; the blocks of one fold are held out
-(--fold, 0..4; fold 0 first, the others reuse most patches because patches are named after their centre point).
+Splits use the same 10 km blocks and spatial folds as the tabular models (data/spatial_folds.csv); the blocks of
+one fold are held out (--fold, 0..4; later folds reuse many patches because patches are named after their centre
+point). --exp event fetches only what the event experiment needs (2022 training patches, 2025 evaluation points).
   space : train on both events, test at the sample points of the held-out blocks
   event : train on 2022 only, test at the 2025 sample points of the held-out blocks (unseen event and places)
 No training or validation patch comes within 100 m of a held-out block, and no training patch reaches into a
@@ -16,19 +17,20 @@ validation block, so no scored pixel was ever trained on. (An evaluation patch n
 show surrounding pre-event imagery from a training area as context, as the tabular neighbourhood features do.)
 
     python -m src.fm.terramind_data --root /content/tm --fold 0
+    python -m src.fm.terramind_data --root /content/tm --fold 3 --exp event
     python -m src.fm.terramind_data --root /content/tm_smoke --n-patch 8 --n-eval 6 --batch-size 2 --epochs 1
 """
 import argparse
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import GroupKFold
 
 import config as C
-from src.data import load_points
+from src.data import load_points, spatial_folds
 
 SIZE = 224                       # TerraMind input size (14 x 14 tokens of 16 px)
 HALF = SIZE * 10 // 2            # 1,120 m
@@ -51,11 +53,8 @@ def block_keys(lon, lat, lat0, km=C.BLOCK_KM):
 
 
 def folds(df):
-    """Fold index per row, exactly as GroupKFold(N_FOLDS) over the 10 km blocks in the tabular models."""
-    f = np.full(len(df), -1)
-    for k, (_, te) in enumerate(GroupKFold(C.N_FOLDS).split(df, df["label"], df["block"])):
-        f[te] = k
-    return f
+    """Fold index per row: the project's fixed spatial folds (data/spatial_folds.csv), as in the tabular models."""
+    return spatial_folds(df)
 
 
 def patch_origin(x, y):
@@ -164,14 +163,16 @@ def write_patch(path_stem, arr, x0, y0):
     tr = from_origin(x0, y0, 10, 10)
     parts = {"S2L2A": (arr[:12], "uint16"), "S1GRD": (arr[12:14], "float32"), "DEM": (arr[14:15], "float32"),
              "label": (arr[15:16], "int16")}
-    for name, (a, dt) in parts.items():
+    for name, (a, dt) in parts.items():                   # label last: its file marks a complete patch
         if dt == "uint16":
             a = np.clip(np.round(np.nan_to_num(a)), 0, 65535)
         if dt == "int16":
             a = np.where(np.isfinite(a), np.round(a), -1)
-        with rasterio.open(f"{path_stem}_{name}.tif", "w", driver="GTiff", width=SIZE, height=SIZE, count=a.shape[0],
+        tmp = f"{path_stem}_{name}.part.tif"                 # renamed when complete, so a cut-off run leaves no half file
+        with rasterio.open(tmp, "w", driver="GTiff", width=SIZE, height=SIZE, count=a.shape[0],
                            dtype=dt, crs="EPSG:32643", transform=tr, compress="deflate") as dst:
             dst.write(a.astype(dt))
+        os.replace(tmp, f"{path_stem}_{name}.tif")
 
 
 def tag(fold, exp):
@@ -234,8 +235,11 @@ def main():
     ap.add_argument("--backbone", default="terramind_v1_small")
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--exp", choices=["space", "event", "both"], default="both",
+                    help="experiments to prepare; only their splits, configs and patches are written")
     ap.add_argument("--plan-only", action="store_true", help="write splits and configs, fetch nothing")
     a = ap.parse_args()
+    exps = ("space", "event") if a.exp == "both" else (a.exp,)
 
     import yaml
     root = Path(a.root)
@@ -245,8 +249,8 @@ def main():
     P, E, meta = plan(df, a.fold, a.n_patch, a.n_eval)
     S = splits(P, E)
     P.to_csv(root / f"patches_f{a.fold}.csv", index=False)
-    for exp, s in S.items():
-        t = tag(a.fold, exp)
+    for exp in exps:
+        s, t = S[exp], tag(a.fold, exp)
         (root / "splits" / f"{t}_train.txt").write_text("\n".join(s["train"]) + "\n")
         (root / "splits" / f"{t}_val.txt").write_text("\n".join(s["val"]) + "\n")
         s["eval"].to_csv(root / f"eval_{t}.csv", index=False)
@@ -256,7 +260,8 @@ def main():
                    by_split={f"{e}_{s}": int(n) for (e, s), n in P.groupby(["event", "split"]).size().items()},
                    flood_centre_share={s: round(float(g.centre_label.mean()), 3) for s, g in P.groupby("split")},
                    eval_points={exp: int(len(s["eval"])) for exp, s in S.items()},
-                   eval_flood_share={exp: round(float(s["eval"].label.mean()), 3) for exp, s in S.items()})
+                   eval_flood_share={exp: round(float(s["eval"].label.mean()), 3) for exp, s in S.items()},
+                   experiments=list(exps))
     (root / f"plan_f{a.fold}.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
     if a.plan_only:
@@ -276,7 +281,8 @@ def main():
                                 E_.dem30(vg).resample("bilinear").rename("DEM").toFloat(),
                                 E_.label10(vg, ev, slope))
 
-    allp = pd.concat([P, *[s["eval"] for s in S.values()]]).drop_duplicates("pid")
+    used = P[P.pid.isin(set().union(*[set(S[e]["train"]) | set(S[e]["val"]) for e in exps]))]
+    allp = pd.concat([used, *[S[e]["eval"] for e in exps]]).drop_duplicates("pid")
     jobs = [(root / "data" / r.pid, r.event, r.x0, r.y0) for r in allp.itertuples()]
     n_all = len(jobs)
     jobs = [j for j in jobs if not Path(f"{j[0]}_label.tif").exists()]       # earlier folds / resume
@@ -293,11 +299,11 @@ def main():
                 print(f"  {k}/{len(jobs)}")
     import rasterio
     counts = np.zeros(3)
-    for p in P.pid:
+    for p in used.pid:
         with rasterio.open(root / "data" / f"{p}_label.tif") as r:
             counts += np.bincount(r.read(1).ravel().astype(int) + 1, minlength=3)[:3]
     ign, dry, fl = counts / counts.sum()
-    print(f"fold {a.fold} training/validation pixels: flood {fl:.3f}, dry {dry:.3f}, ignored {ign:.3f}")
+    print(f"fold {a.fold} ({', '.join(exps)}) training/validation pixels: flood {fl:.3f}, dry {dry:.3f}, ignored {ign:.3f}")
 
 
 if __name__ == "__main__":

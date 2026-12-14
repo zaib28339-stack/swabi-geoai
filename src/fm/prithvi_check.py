@@ -11,7 +11,7 @@ seasonal or permanent water (the same exclusions as the Sentinel-1 labels).
 
 Run in Colab with a GPU from the repository root:
     python -m src.fm.prithvi_check --susc /content/drive/MyDrive/swabi_sdss/susceptibility.tif
-    python -m src.fm.prithvi_check --max-tiles 2 --events 2025          # smoke test
+    python -m src.fm.prithvi_check --max-tiles 2 --events 2025          # smoke test (writes outputs/fm_smoke/ only)
 """
 import argparse
 import glob
@@ -246,7 +246,8 @@ def figure(events, out_png, out_dir):
             a = np.where(z["valid"] >= 41, z[k], np.nan)
             axs[i, j].imshow(a, cmap=cmap, vmin=0, vmax=1, interpolation="nearest")
             axs[i, j].set_title(f"{e}: {t}", fontsize=9); axs[i, j].set_axis_off()
-    fig.text(0.5, 0.01, "Flooded share of each 90 m cell; clear, gentle, non-permanent-water cells only (grey = not assessed)",
+    fig.text(0.5, 0.01, "Flooded share of each 90 m cell (light grey = assessed, no flood; white = not assessed: "
+                        "cloudy, steep, permanent or seasonal water, or outside Swabi)",
              ha="center", fontsize=8, color="#555555")
     fig.tight_layout(rect=(0, 0.03, 1, 1)); fig.savefig(out_png); plt.close(fig)
 
@@ -279,7 +280,9 @@ def main():
         with rasterio.open(a.ahp) as r:
             ahp = r.read(1).astype("float32"); ahp[(ahp == NODATA) | (ahp < -1e30)] = np.nan
     task, idx, mean, std, info = load_prithvi(device)
-    out_dir = C.OUT / "fm"; out_dir.mkdir(parents=True, exist_ok=True)
+    base = C.OUT / "fm_smoke" if a.max_tiles else C.OUT           # a smoke test never touches the real results
+    out_dir = base if a.max_tiles else C.OUT / "fm"
+    out_dir.mkdir(parents=True, exist_ok=True); (base / "figures").mkdir(parents=True, exist_ok=True)
     rep = dict(model=info, note="Prithvi detects surface water on one clear Sentinel-2 day in the post-event window; "
                                 "Sentinel-1 labels use a median of the whole window. Neither is ground truth.",
                smoke_test=bool(a.max_tiles), events={})
@@ -287,9 +290,9 @@ def main():
         rep["events"][str(e)] = run_event(e, score, tr, ahp, task, idx, mean, std, info, device, a.max_tiles, out_dir)
         print(json.dumps(rep["events"][str(e)], indent=1))
     name = "metrics_prithvi_smoke.json" if a.max_tiles else "metrics_prithvi.json"
-    (C.OUT / name).write_text(json.dumps(rep, indent=2))
-    figure(a.events, C.OUT / "figures" / "prithvi_check.png", out_dir)
-    print("saved", C.OUT / name)
+    (base / name).write_text(json.dumps(rep, indent=2))
+    figure(a.events, base / "figures" / "prithvi_check.png", out_dir)
+    print("saved", base / name)
 
 
 if __name__ == "__main__":

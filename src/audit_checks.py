@@ -15,12 +15,11 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 from sklearn.metrics import average_precision_score, roc_auc_score
-from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
 import config as C
-from src.data import drop_collinear, load_points, make_preprocessor, read_stack
+from src.data import drop_collinear, fold_splits, load_points, make_preprocessor, read_stack
 
 PARAMS = dict(n_estimators=300, max_depth=6, learning_rate=0.08, subsample=0.8,
               colsample_bytree=0.7, min_child_weight=3)
@@ -30,7 +29,7 @@ def cv_scores(df, cols, n_est):
     y = df.label.values
     pos_w = (y == 0).sum() / max(1, (y == 1).sum())
     p = np.full(len(df), np.nan)
-    for tr, te in GroupKFold(C.N_FOLDS).split(df, y, df.block):
+    for tr, te in fold_splits(df):
         if len(np.unique(y[tr])) < 2:
             continue
         clf = XGBClassifier(tree_method="hist", n_jobs=-1, eval_metric="logloss", scale_pos_weight=pos_w,

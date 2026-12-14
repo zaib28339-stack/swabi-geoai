@@ -12,6 +12,7 @@ Main comparison: gentle terrain (point slope < 5 deg), because TerraMind never s
     python -m src.fm.terramind_eval --root /content/tm --fold 0 --exp space
     python -m src.fm.terramind_eval --root /content/tm --fold 0 --exp event
     python -m src.fm.terramind_eval --summary      # pool every fold run so far (per-fold and pooled results)
+    python -m src.fm.terramind_eval --root /content/tm_smoke --exp space --out /content/tm_smoke/out   # smoke test
 """
 import argparse
 import json
@@ -43,6 +44,8 @@ def scores(y, p):
 def paired_block_bootstrap(y, pa, pb, blocks, n_boot=1000, seed=C.SEED):
     """95 % interval of (model a - model b) for ROC-AUC and PR-AUC, resampling held-out blocks."""
     y, pa, pb, blocks = map(np.asarray, (y, pa, pb, blocks))
+    if len(np.unique(y)) < 2:                                # one class only (tiny smoke-test samples)
+        return {k: dict(diff=None, ci95=None, n_boot=0) for k in ("roc_auc", "pr_auc")}
     ub = np.unique(blocks)
     idx = {b: np.flatnonzero(blocks == b) for b in ub}
     rng = np.random.default_rng(seed)
@@ -57,7 +60,7 @@ def paired_block_bootstrap(y, pa, pb, blocks, n_boot=1000, seed=C.SEED):
     for k, v in d.items():
         full = (roc_auc_score if k == "roc_auc" else average_precision_score)
         out[k] = dict(diff=round(float(full(y, pa) - full(y, pb)), 3),
-                      ci95=[round(float(q), 3) for q in np.percentile(v, [2.5, 97.5])], n_boot=len(v))
+                      ci95=[round(float(q), 3) for q in np.percentile(v, [2.5, 97.5])] if v else None, n_boot=len(v))
     return out
 
 
@@ -165,6 +168,7 @@ def summary(n_boot):
 
 
 def main():
+    global OUT_JSON, PTS
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="/content/tm")
     ap.add_argument("--fold", type=int, default=0, choices=range(C.N_FOLDS))
@@ -172,7 +176,10 @@ def main():
     ap.add_argument("--ckpt", default=None, help="default: <root>/runs/f<fold>_<exp>/ckpt/best.ckpt")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--out", default=str(C.OUT), help="folder for metrics_terramind.json and fm/ (smoke tests: their own)")
     a = ap.parse_args()
+    OUT_JSON, PTS = Path(a.out) / "metrics_terramind.json", Path(a.out) / "fm"
+    PTS.mkdir(parents=True, exist_ok=True)
 
     allm = json.loads(OUT_JSON.read_text()) if OUT_JSON.exists() else {}
     if a.summary:

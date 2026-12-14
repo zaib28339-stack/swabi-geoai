@@ -19,10 +19,9 @@ import pandas as pd
 import torch
 import torch.nn as nn
 from pyproj import Transformer
-from sklearn.model_selection import GroupKFold
 
 import config as C
-from src.data import load_points, read_stack
+from src.data import fold_splits, load_points, read_stack
 from src.train_tabular import metrics
 
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -104,7 +103,7 @@ def run(epochs=20, patch=15):
     y, g = df.label.values, df.block.values
     print(f"{len(P)} patches of {P.shape[1]}x{patch}x{patch} on {dev}")
     rows, hists = [], []
-    for k, (tr, te) in enumerate(GroupKFold(C.N_FOLDS).split(P, y, g)):
+    for k, (tr, te) in enumerate(fold_splits(df)):
         gb = np.unique(g[tr]); vb = np.random.default_rng(k).choice(gb, max(1, len(gb) // 8), replace=False)
         va = tr[np.isin(g[tr], vb)]; tr2 = tr[~np.isin(g[tr], vb)]
         pw = (y[tr2] == 0).sum() / max(1, (y[tr2] == 1).sum())

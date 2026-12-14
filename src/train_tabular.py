@@ -38,7 +38,7 @@ from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
 import config as C
-from src.data import FEATURE_SETS, drop_collinear, load_points, make_preprocessor
+from src.data import FEATURE_SETS, drop_collinear, fold_splits, load_points, make_preprocessor
 
 warnings.filterwarnings("ignore")
 optuna.logging.set_verbosity(optuna.logging.WARNING)
@@ -69,7 +69,8 @@ def model_space(pos_weight):
 
 def tune(name, est, space, cols, X, y, groups, n_iter, scale):
     pipe = Pipeline([("pre", make_preprocessor(cols, scale=scale)), ("clf", est)])
-    inner = GroupKFold(n_splits=3)
+    inner = GroupKFold(n_splits=3)           # tuning only: splits the training blocks again (tie order of equal-size
+                                             # blocks can differ between scikit-learn versions; the outer folds are fixed)
     if space == "optuna":
         def objective(trial):
             p = dict(n_estimators=trial.suggest_int("n_estimators", 100, 600, step=100),
@@ -195,8 +196,7 @@ def run(fast=False):
     plan = [(m, "engineered") for m in space] + \
            [(m, fs) for m in ("XGBoost", "MLP", "LogReg") if m in space for fs in ("embedding", "both")]
 
-    outer = GroupKFold(n_splits=C.N_FOLDS)
-    folds = list(outer.split(df, y, groups))
+    folds = fold_splits(df)                 # the project's fixed spatial folds (data/spatial_folds.csv)
     rows, oof = [], {}
     for name, fs in plan:
         est, sp = space[name]
