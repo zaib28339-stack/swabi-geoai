@@ -1,0 +1,64 @@
+{
+  "window": "07-01 to 09-10",
+  "years": [
+    2000,
+    2025
+  ],
+  "source": "CHIRPS daily (UCSB-CHG/CHIRPS/DAILY), valley and Swabi means, Swabi pixel maximum",
+  "events": {
+    "2022": {
+      "valley_total_mm": {
+        "value": 287.0,
+        "rank": 10,
+        "of": 26,
+        "median_all_years": 250.3
+      },
+      "swabi_total_mm": {
+        "value": 436.3,
+        "rank": 10,
+        "of": 26,
+        "median_all_years": 395.8
+      },
+      "valley_max_3day_mm": {
+        "value": 59.1,
+        "rank": 14,
+        "of": 26,
+        "median_all_years": 59.2
+      },
+      "swabi_max_1day_pixel_mm": {
+        "value": 95.1,
+        "rank": 18,
+        "of": 26,
+        "median_all_years": 99.7
+      },
+      "swabi_wettest_day": "2022-08-16"
+    },
+    "2025": {
+      "valley_total_mm": {
+        "value": 296.6,
+        "rank": 9,
+        "of": 26,
+        "median_all_years": 250.3
+      },
+      "swabi_total_mm": {
+        "value": 463.0,
+        "rank": 7,
+        "of": 26,
+        "median_all_years": 395.8
+      },
+      "valley_max_3day_mm": {
+        "value": 44.1,
+        "rank": 22,
+        "of": 26,
+        "median_all_years": 59.2
+      },
+      "swabi_max_1day_pixel_mm": {
+        "value": 93.9,
+        "rank": 19,
+        "of": 26,
+        "median_all_years": 99.7
+      },
+      "swabi_wettest_day": "2025-08-23"
+    }
+  }
+}

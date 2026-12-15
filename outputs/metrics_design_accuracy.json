@@ -1,0 +1,162 @@
+{
+  "population": "labelled valley cells (90 m) with every predictor present, 2022 and 2025 events",
+  "strata": [
+    {
+      "event": 2022,
+      "n_dry": 722417.1764705884,
+      "n_flood": 36358.05098039216
+    },
+    {
+      "event": 2025,
+      "n_dry": 745307.1254901959,
+      "n_flood": 4437.227450980392
+    }
+  ],
+  "sample": [
+    {
+      "event": 2022,
+      "label": 0,
+      "n": 5000
+    },
+    {
+      "event": 2022,
+      "label": 1,
+      "n": 2500
+    },
+    {
+      "event": 2025,
+      "label": 0,
+      "n": 5000
+    },
+    {
+      "event": 2025,
+      "label": 1,
+      "n": 2500
+    }
+  ],
+  "model": "XGBoost, fixed parameters (src/cross_event.PARAMS), engineered + AlphaEarth features",
+  "random_cv": {
+    "unweighted": {
+      "roc_auc": 0.9862,
+      "pr_auc": 0.9738,
+      "flood_share": 0.3333,
+      "precision_at_0_5": 0.9129,
+      "recall_at_0_5": 0.9202,
+      "f1_at_0_5": 0.9165
+    },
+    "design_weighted": {
+      "roc_auc": 0.986,
+      "pr_auc": 0.7783,
+      "flood_share": 0.027,
+      "precision_at_0_5": 0.3689,
+      "recall_at_0_5": 0.9213,
+      "f1_at_0_5": 0.5268,
+      "ci95": {
+        "roc_auc": [
+          0.9843,
+          0.9877
+        ],
+        "pr_auc": [
+          0.7457,
+          0.8128
+        ],
+        "flood_share": [
+          0.027,
+          0.027
+        ],
+        "precision_at_0_5": [
+          0.3496,
+          0.3915
+        ],
+        "recall_at_0_5": [
+          0.9117,
+          0.9307
+        ],
+        "f1_at_0_5": [
+          0.5061,
+          0.5498
+        ]
+      }
+    },
+    "by_event": {
+      "2022": {
+        "roc_auc": 0.9855,
+        "pr_auc": 0.849,
+        "flood_share": 0.0479,
+        "precision_at_0_5": 0.4842,
+        "recall_at_0_5": 0.9216,
+        "f1_at_0_5": 0.6349
+      },
+      "2025": {
+        "roc_auc": 0.9867,
+        "pr_auc": 0.5851,
+        "flood_share": 0.0059,
+        "precision_at_0_5": 0.1247,
+        "recall_at_0_5": 0.9188,
+        "f1_at_0_5": 0.2196
+      }
+    }
+  },
+  "spatial_cv": {
+    "unweighted": {
+      "roc_auc": 0.9717,
+      "pr_auc": 0.9504,
+      "flood_share": 0.3333,
+      "precision_at_0_5": 0.9053,
+      "recall_at_0_5": 0.8606,
+      "f1_at_0_5": 0.8824
+    },
+    "design_weighted": {
+      "roc_auc": 0.9692,
+      "pr_auc": 0.6683,
+      "flood_share": 0.027,
+      "precision_at_0_5": 0.3444,
+      "recall_at_0_5": 0.8495,
+      "f1_at_0_5": 0.4901,
+      "ci95": {
+        "roc_auc": [
+          0.966,
+          0.9722
+        ],
+        "pr_auc": [
+          0.6389,
+          0.6982
+        ],
+        "flood_share": [
+          0.027,
+          0.027
+        ],
+        "precision_at_0_5": [
+          0.3246,
+          0.3648
+        ],
+        "recall_at_0_5": [
+          0.8369,
+          0.8625
+        ],
+        "f1_at_0_5": [
+          0.4693,
+          0.5112
+        ]
+      }
+    },
+    "by_event": {
+      "2022": {
+        "roc_auc": 0.9677,
+        "pr_auc": 0.7396,
+        "flood_share": 0.0479,
+        "precision_at_0_5": 0.4702,
+        "recall_at_0_5": 0.8464,
+        "f1_at_0_5": 0.6045
+      },
+      "2025": {
+        "roc_auc": 0.9756,
+        "pr_auc": 0.5067,
+        "flood_share": 0.0059,
+        "precision_at_0_5": 0.1103,
+        "recall_at_0_5": 0.8748,
+        "f1_at_0_5": 0.1959
+      }
+    }
+  }
+}

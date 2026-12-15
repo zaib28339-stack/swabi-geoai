@@ -1,0 +1,46 @@
+{
+  "prevalence": 0.05,
+  "census_2023": 1894600,
+  "layers": {
+    "worldpop": {
+      "total_people": 1332554,
+      "census_factor": 1.4218,
+      "expected_people": 112838,
+      "expected_people_census_scaled": 160431,
+      "expected_people_range": [
+        75716,
+        154933
+      ],
+      "expected_people_range_census_scaled": [
+        107652,
+        220281
+      ],
+      "expected_share_of_population": 0.0847,
+      "share_in_pixels_p_above_0_5": 0.0814
+    },
+    "ghs_pop": {
+      "total_people": 1776510,
+      "census_factor": 1.0665,
+      "expected_people": 26020,
+      "expected_people_census_scaled": 27750,
+      "expected_people_range": [
+        16371,
+        39025
+      ],
+      "expected_people_range_census_scaled": [
+        17459,
+        41619
+      ],
+      "expected_share_of_population": 0.0146,
+      "share_in_pixels_p_above_0_5": 0.0133
+    }
+  },
+  "excluded_layers": {
+    "hrsl": "sums to 175,762 people, 9% of the 2023 census: the layer does not cover Swabi properly, so it is not used"
+  },
+  "census_scaled_expected_people_across_layers": [
+    27750,
+    160431
+  ],
+  "worldpop_reproduces_saved_exposure": true
+}

@@ -1,0 +1,819 @@
+{
+  "folds": {
+    "f1_event": {
+      "gentle": {
+        "terramind": {
+          "n": 219,
+          "flood_share": 0.288,
+          "roc_auc": 0.45,
+          "pr_auc": 0.386
+        },
+        "xgb_both": {
+          "n": 219,
+          "flood_share": 0.288,
+          "roc_auc": 0.659,
+          "pr_auc": 0.528
+        },
+        "xgb_engineered": {
+          "n": 219,
+          "flood_share": 0.288,
+          "roc_auc": 0.578,
+          "pr_auc": 0.483
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.21,
+            "ci95": [
+              -0.361,
+              -0.112
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.141,
+            "ci95": [
+              -0.283,
+              -0.055
+            ],
+            "n_boot": 1000
+          }
+        },
+        "terramind_minus_xgb_engineered": {
+          "roc_auc": {
+            "diff": -0.129,
+            "ci95": [
+              -0.251,
+              -0.021
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.097,
+            "ci95": [
+              -0.252,
+              -0.016
+            ],
+            "n_boot": 1000
+          }
+        },
+        "held_out_blocks": 17
+      },
+      "all": {
+        "terramind": {
+          "n": 300,
+          "flood_share": 0.21,
+          "roc_auc": 0.382,
+          "pr_auc": 0.308
+        },
+        "xgb_both": {
+          "n": 300,
+          "flood_share": 0.21,
+          "roc_auc": 0.62,
+          "pr_auc": 0.447
+        },
+        "xgb_engineered": {
+          "n": 300,
+          "flood_share": 0.21,
+          "roc_auc": 0.566,
+          "pr_auc": 0.417
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.238,
+            "ci95": [
+              -0.358,
+              -0.145
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.139,
+            "ci95": [
+              -0.278,
+              -0.031
+            ],
+            "n_boot": 1000
+          }
+        },
+        "terramind_minus_xgb_engineered": {
+          "roc_auc": {
+            "diff": -0.184,
+            "ci95": [
+              -0.307,
+              -0.089
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.109,
+            "ci95": [
+              -0.247,
+              -0.016
+            ],
+            "n_boot": 1000
+          }
+        },
+        "held_out_blocks": 18
+      },
+      "setup": {
+        "train_points": 5759,
+        "train_events": [
+          2022
+        ],
+        "fold": 1,
+        "checkpoint": "best.ckpt",
+        "terramind_patches": {
+          "2022_train": 342,
+          "2022_val": 84,
+          "2025_train": 385,
+          "2025_val": 46
+        },
+        "description": "train 2022, test 2025 in held-out blocks"
+      }
+    },
+    "f2_event": {
+      "gentle": {
+        "terramind": {
+          "n": 265,
+          "flood_share": 0.37,
+          "roc_auc": 0.202,
+          "pr_auc": 0.245
+        },
+        "xgb_both": {
+          "n": 265,
+          "flood_share": 0.37,
+          "roc_auc": 0.541,
+          "pr_auc": 0.38
+        },
+        "xgb_engineered": {
+          "n": 265,
+          "flood_share": 0.37,
+          "roc_auc": 0.587,
+          "pr_auc": 0.431
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.339,
+            "ci95": [
+              -0.45,
+              -0.036
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.136,
+            "ci95": [
+              -0.325,
+              -0.014
+            ],
+            "n_boot": 1000
+          }
+        },
+        "terramind_minus_xgb_engineered": {
+          "roc_auc": {
+            "diff": -0.385,
+            "ci95": [
+              -0.493,
+              0.062
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.186,
+            "ci95": [
+              -0.38,
+              -0.048
+            ],
+            "n_boot": 1000
+          }
+        },
+        "held_out_blocks": 17
+      },
+      "all": {
+        "terramind": {
+          "n": 300,
+          "flood_share": 0.327,
+          "roc_auc": 0.171,
+          "pr_auc": 0.206
+        },
+        "xgb_both": {
+          "n": 300,
+          "flood_share": 0.327,
+          "roc_auc": 0.515,
+          "pr_auc": 0.322
+        },
+        "xgb_engineered": {
+          "n": 300,
+          "flood_share": 0.327,
+          "roc_auc": 0.562,
+          "pr_auc": 0.363
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.344,
+            "ci95": [
+              -0.466,
+              -0.066
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.116,
+            "ci95": [
+              -0.332,
+              -0.025
+            ],
+            "n_boot": 1000
+          }
+        },
+        "terramind_minus_xgb_engineered": {
+          "roc_auc": {
+            "diff": -0.391,
+            "ci95": [
+              -0.494,
+              0.027
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.157,
+            "ci95": [
+              -0.38,
+              -0.052
+            ],
+            "n_boot": 1000
+          }
+        },
+        "held_out_blocks": 18
+      },
+      "setup": {
+        "train_points": 6006,
+        "train_events": [
+          2022
+        ],
+        "fold": 2,
+        "checkpoint": "best.ckpt",
+        "terramind_patches": {
+          "2022_train": 334,
+          "2022_val": 85,
+          "2025_train": 372,
+          "2025_val": 53
+        },
+        "description": "train 2022, test 2025 in held-out blocks"
+      }
+    },
+    "f3_event": {
+      "gentle": {
+        "terramind": {
+          "n": 250,
+          "flood_share": 0.388,
+          "roc_auc": 0.209,
+          "pr_auc": 0.288
+        },
+        "xgb_both": {
+          "n": 250,
+          "flood_share": 0.388,
+          "roc_auc": 0.548,
+          "pr_auc": 0.403
+        },
+        "xgb_engineered": {
+          "n": 250,
+          "flood_share": 0.388,
+          "roc_auc": 0.669,
+          "pr_auc": 0.506
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.339,
+            "ci95": [
+              -0.429,
+              -0.189
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.115,
+            "ci95": [
+              -0.24,
+              0.026
+            ],
+            "n_boot": 1000
+          }
+        },
+        "terramind_minus_xgb_engineered": {
+          "roc_auc": {
+            "diff": -0.46,
+            "ci95": [
+              -0.567,
+              -0.119
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.218,
+            "ci95": [
+              -0.363,
+              -0.014
+            ],
+            "n_boot": 1000
+          }
+        },
+        "held_out_blocks": 16
+      },
+      "all": {
+        "terramind": {
+          "n": 300,
+          "flood_share": 0.323,
+          "roc_auc": 0.17,
+          "pr_auc": 0.234
+        },
+        "xgb_both": {
+          "n": 300,
+          "flood_share": 0.323,
+          "roc_auc": 0.488,
+          "pr_auc": 0.31
+        },
+        "xgb_engineered": {
+          "n": 300,
+          "flood_share": 0.323,
+          "roc_auc": 0.63,
+          "pr_auc": 0.4
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.318,
+            "ci95": [
+              -0.416,
+              -0.187
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.076,
+            "ci95": [
+              -0.178,
+              0.043
+            ],
+            "n_boot": 1000
+          }
+        },
+        "terramind_minus_xgb_engineered": {
+          "roc_auc": {
+            "diff": -0.459,
+            "ci95": [
+              -0.583,
+              -0.128
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.166,
+            "ci95": [
+              -0.325,
+              -0.006
+            ],
+            "n_boot": 1000
+          }
+        },
+        "held_out_blocks": 19
+      },
+      "setup": {
+        "train_points": 6073,
+        "train_events": [
+          2022
+        ],
+        "fold": 3,
+        "checkpoint": "best.ckpt",
+        "terramind_patches": {
+          "2022_train": 332,
+          "2022_val": 76,
+          "2025_train": 363,
+          "2025_val": 59
+        },
+        "description": "train 2022, test 2025 in held-out blocks"
+      }
+    },
+    "f4_event": {
+      "gentle": {
+        "terramind": {
+          "n": 244,
+          "flood_share": 0.389,
+          "roc_auc": 0.48,
+          "pr_auc": 0.43
+        },
+        "xgb_both": {
+          "n": 244,
+          "flood_share": 0.389,
+          "roc_auc": 0.654,
+          "pr_auc": 0.555
+        },
+        "xgb_engineered": {
+          "n": 244,
+          "flood_share": 0.389,
+          "roc_auc": 0.718,
+          "pr_auc": 0.572
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.174,
+            "ci95": [
+              -0.272,
+              -0.062
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.124,
+            "ci95": [
+              -0.28,
+              -0.032
+            ],
+            "n_boot": 1000
+          }
+        },
+        "terramind_minus_xgb_engineered": {
+          "roc_auc": {
+            "diff": -0.238,
+            "ci95": [
+              -0.393,
+              -0.114
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.142,
+            "ci95": [
+              -0.293,
+              -0.031
+            ],
+            "n_boot": 1000
+          }
+        },
+        "held_out_blocks": 15
+      },
+      "all": {
+        "terramind": {
+          "n": 300,
+          "flood_share": 0.317,
+          "roc_auc": 0.38,
+          "pr_auc": 0.32
+        },
+        "xgb_both": {
+          "n": 300,
+          "flood_share": 0.317,
+          "roc_auc": 0.628,
+          "pr_auc": 0.461
+        },
+        "xgb_engineered": {
+          "n": 300,
+          "flood_share": 0.317,
+          "roc_auc": 0.682,
+          "pr_auc": 0.475
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.248,
+            "ci95": [
+              -0.376,
+              -0.113
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.14,
+            "ci95": [
+              -0.292,
+              -0.04
+            ],
+            "n_boot": 1000
+          }
+        },
+        "terramind_minus_xgb_engineered": {
+          "roc_auc": {
+            "diff": -0.301,
+            "ci95": [
+              -0.441,
+              -0.173
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.155,
+            "ci95": [
+              -0.317,
+              -0.043
+            ],
+            "n_boot": 1000
+          }
+        },
+        "held_out_blocks": 18
+      },
+      "setup": {
+        "train_points": 6090,
+        "train_events": [
+          2022
+        ],
+        "fold": 4,
+        "checkpoint": "best.ckpt",
+        "terramind_patches": {
+          "2022_train": 354,
+          "2022_val": 77,
+          "2025_train": 373,
+          "2025_val": 56
+        },
+        "description": "train 2022, test 2025 in held-out blocks"
+      }
+    },
+    "f0_event": {
+      "gentle": {
+        "terramind": {
+          "n": 239,
+          "flood_share": 0.481,
+          "roc_auc": 0.801,
+          "pr_auc": 0.786
+        },
+        "xgb_both": {
+          "n": 239,
+          "flood_share": 0.481,
+          "roc_auc": 0.873,
+          "pr_auc": 0.873
+        },
+        "xgb_engineered": {
+          "n": 239,
+          "flood_share": 0.481,
+          "roc_auc": 0.847,
+          "pr_auc": 0.829
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.071,
+            "ci95": [
+              -0.171,
+              0.03
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.086,
+            "ci95": [
+              -0.171,
+              -0.007
+            ],
+            "n_boot": 1000
+          }
+        },
+        "terramind_minus_xgb_engineered": {
+          "roc_auc": {
+            "diff": -0.045,
+            "ci95": [
+              -0.109,
+              0.069
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.042,
+            "ci95": [
+              -0.118,
+              0.053
+            ],
+            "n_boot": 1000
+          }
+        },
+        "held_out_blocks": 15
+      },
+      "all": {
+        "terramind": {
+          "n": 300,
+          "flood_share": 0.39,
+          "roc_auc": 0.729,
+          "pr_auc": 0.696
+        },
+        "xgb_both": {
+          "n": 300,
+          "flood_share": 0.39,
+          "roc_auc": 0.852,
+          "pr_auc": 0.819
+        },
+        "xgb_engineered": {
+          "n": 300,
+          "flood_share": 0.39,
+          "roc_auc": 0.822,
+          "pr_auc": 0.766
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.122,
+            "ci95": [
+              -0.228,
+              -0.005
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.123,
+            "ci95": [
+              -0.191,
+              -0.007
+            ],
+            "n_boot": 1000
+          }
+        },
+        "terramind_minus_xgb_engineered": {
+          "roc_auc": {
+            "diff": -0.093,
+            "ci95": [
+              -0.184,
+              0.023
+            ],
+            "n_boot": 1000
+          },
+          "pr_auc": {
+            "diff": -0.07,
+            "ci95": [
+              -0.146,
+              0.038
+            ],
+            "n_boot": 1000
+          }
+        },
+        "held_out_blocks": 18
+      },
+      "setup": {
+        "train_points": 6072,
+        "train_events": [
+          2022
+        ],
+        "fold": 0,
+        "checkpoint": "best.ckpt",
+        "terramind_patches": {
+          "2022_train": 369,
+          "2022_val": 51,
+          "2025_train": 324,
+          "2025_val": 86
+        },
+        "description": "train 2022, test 2025 in held-out blocks"
+      }
+    }
+  },
+  "summary": {
+    "event": {
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "description": "train 2022, test 2025 in held-out blocks",
+      "per_fold_gentle_roc": {
+        "0": {
+          "terramind": 0.801,
+          "xgb_both": 0.873,
+          "xgb_engineered": 0.847
+        },
+        "1": {
+          "terramind": 0.45,
+          "xgb_both": 0.659,
+          "xgb_engineered": 0.578
+        },
+        "2": {
+          "terramind": 0.202,
+          "xgb_both": 0.541,
+          "xgb_engineered": 0.587
+        },
+        "3": {
+          "terramind": 0.209,
+          "xgb_both": 0.548,
+          "xgb_engineered": 0.669
+        },
+        "4": {
+          "terramind": 0.48,
+          "xgb_both": 0.654,
+          "xgb_engineered": 0.718
+        }
+      },
+      "mean_fold_gentle_roc": {
+        "terramind": 0.428,
+        "xgb_both": 0.655,
+        "xgb_engineered": 0.68
+      },
+      "pooled": {
+        "gentle": {
+          "terramind": {
+            "n": 1217,
+            "flood_share": 0.385,
+            "roc_auc": 0.512,
+            "pr_auc": 0.443
+          },
+          "xgb_both": {
+            "n": 1217,
+            "flood_share": 0.385,
+            "roc_auc": 0.651,
+            "pr_auc": 0.566
+          },
+          "xgb_engineered": {
+            "n": 1217,
+            "flood_share": 0.385,
+            "roc_auc": 0.681,
+            "pr_auc": 0.573
+          },
+          "terramind_minus_xgb_both": {
+            "roc_auc": {
+              "diff": -0.139,
+              "ci95": [
+                -0.251,
+                -0.042
+              ],
+              "n_boot": 1000
+            },
+            "pr_auc": {
+              "diff": -0.124,
+              "ci95": [
+                -0.205,
+                -0.046
+              ],
+              "n_boot": 1000
+            }
+          },
+          "terramind_minus_xgb_engineered": {
+            "roc_auc": {
+              "diff": -0.169,
+              "ci95": [
+                -0.285,
+                -0.044
+              ],
+              "n_boot": 1000
+            },
+            "pr_auc": {
+              "diff": -0.13,
+              "ci95": [
+                -0.209,
+                -0.05
+              ],
+              "n_boot": 1000
+            }
+          },
+          "held_out_blocks": 80
+        },
+        "all": {
+          "terramind": {
+            "n": 1500,
+            "flood_share": 0.313,
+            "roc_auc": 0.44,
+            "pr_auc": 0.348
+          },
+          "xgb_both": {
+            "n": 1500,
+            "flood_share": 0.313,
+            "roc_auc": 0.618,
+            "pr_auc": 0.483
+          },
+          "xgb_engineered": {
+            "n": 1500,
+            "flood_share": 0.313,
+            "roc_auc": 0.651,
+            "pr_auc": 0.481
+          },
+          "terramind_minus_xgb_both": {
+            "roc_auc": {
+              "diff": -0.178,
+              "ci95": [
+                -0.278,
+                -0.09
+              ],
+              "n_boot": 1000
+            },
+            "pr_auc": {
+              "diff": -0.135,
+              "ci95": [
+                -0.218,
+                -0.055
+              ],
+              "n_boot": 1000
+            }
+          },
+          "terramind_minus_xgb_engineered": {
+            "roc_auc": {
+              "diff": -0.21,
+              "ci95": [
+                -0.318,
+                -0.094
+              ],
+              "n_boot": 1000
+            },
+            "pr_auc": {
+              "diff": -0.133,
+              "ci95": [
+                -0.199,
+                -0.061
+              ],
+              "n_boot": 1000
+            }
+          },
+          "held_out_blocks": 91
+        }
+      }
+    }
+  }
+}

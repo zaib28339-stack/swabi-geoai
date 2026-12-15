@@ -1,7 +1,8 @@
 """Merge flood + water criteria per cell and package everything the app needs.
 
 Adds, per 1 km cell, the share of pixels steeper than the flood-label slope limit
-(steep_share) and a flag for cells outside the flood model's domain (hill_cell).
+(steep_share), a flag for cells outside the flood model's domain (hill_cell) and, when src.aoa has run,
+the share of pixels outside the model's area of applicability (share_outside_aoa).
 Overlays are re-rendered only when their GeoTIFF exists; otherwise the current PNG is kept.
 
     python -m src.build_app_data
@@ -22,19 +23,34 @@ import config as C
 from src.data import read_grid
 
 
-def overlay(src_tif, png, cmap, vmin, vmax, nodata):
+def to_wgs84(src_tif, nodata):
+    """Read band 1 (nodata -> NaN) and reproject it to EPSG:4326 for a web-map overlay."""
     with rasterio.open(src_tif) as src:
         tr, w, h = calculate_default_transform(src.crs, "EPSG:4326", src.width, src.height, *src.bounds)
         dst = np.full((h, w), np.nan, dtype="float32")
         a = src.read(1).astype("float32"); a[a == nodata] = np.nan
         reproject(a, dst, src_transform=src.transform, src_crs=src.crs, dst_transform=tr,
                   dst_crs="EPSG:4326", resampling=Resampling.nearest, src_nodata=np.nan, dst_nodata=np.nan)
+    west, north = tr.c, tr.f
+    return dst, [[north + tr.e * h, west], [north, west + tr.a * w]]
+
+
+def overlay(src_tif, png, cmap, vmin, vmax, nodata):
+    dst, bounds = to_wgs84(src_tif, nodata)
     rgba = colormaps[cmap]((np.clip(dst, vmin, vmax) - vmin) / (vmax - vmin))
     rgba[..., 3] = np.where(np.isnan(dst), 0, 0.75)
     Image.fromarray((rgba * 255).astype("uint8")).save(png)
-    west, north = tr.c, tr.f
-    east, south = west + tr.a * w, north + tr.e * h
-    return [[south, west], [north, east]]
+    return bounds
+
+
+def aoa_overlay(src_tif, png, threshold, color=(94, 60, 153)):
+    """Pixels outside the area of applicability (DI > threshold) in one colour; everything else transparent."""
+    dst, bounds = to_wgs84(src_tif, C.NODATA)
+    out = np.nan_to_num(dst, nan=-1) > threshold
+    rgba = np.zeros(dst.shape + (4,), dtype="uint8")
+    rgba[out] = (*color, 200)
+    Image.fromarray(rgba).save(png)
+    return bounds
 
 
 def steep_share(grid):
@@ -66,6 +82,11 @@ def run():
     wpath = C.PROC / "water_cells.csv"
     if wpath.exists():
         cells = cells.merge(pd.read_csv(wpath), on="cell_id", how="left")
+    aoa_cells = C.OUT / "aoa_cells.csv"
+    if aoa_cells.exists():
+        a = pd.read_csv(aoa_cells).rename(columns={"di_mean": "aoa_di_mean"})
+        cells = cells.merge(a, on="cell_id", how="left")
+        print(f"cells mostly outside the area of applicability: {int((cells.share_outside_aoa > 0.5).sum())}")
     if ss is not None:
         cells["steep_share"] = cells["cell_id"].map(ss)
         cells["hill_cell"] = cells["steep_share"] >= C.STEEP_CELL_SHARE
@@ -87,6 +108,9 @@ def run():
             b[name] = overlay(tif, C.APP_DATA / f"{name}.png", cmap, vmin, vmax, nod)
         else:
             print(f"{tif.name} not found: keeping the existing {name}.png overlay")
+    aoa_tif, aoa_json = maps / "aoa_di.tif", C.OUT / "metrics_aoa.json"
+    if aoa_tif.exists() and aoa_json.exists():
+        b["aoa"] = aoa_overlay(aoa_tif, C.APP_DATA / "aoa.png", json.loads(aoa_json.read_text())["threshold_di"])
     ov_path.write_text(json.dumps(b))
 
     for j in C.OUT.glob("*.json"):

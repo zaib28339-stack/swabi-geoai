@@ -1,0 +1,57 @@
+{
+  "period": [
+    "2018-01-01",
+    "2024-12-31"
+  ],
+  "months": 84,
+  "district_monthly_r": 0.55,
+  "all_cells": {
+    "cells": 1446,
+    "seasonal_r_quartiles": [
+      0.464,
+      0.553,
+      0.644
+    ],
+    "anomaly_r_quartiles": [
+      0.03,
+      0.21,
+      0.418
+    ],
+    "bias_mm_day_median": 1.294,
+    "rel_bias_median": 1.677,
+    "share_cells_anomaly_r_above_0_5": 0.136
+  },
+  "irrigated": {
+    "cells": 638,
+    "seasonal_r_quartiles": [
+      0.444,
+      0.532,
+      0.652
+    ],
+    "anomaly_r_quartiles": [
+      -0.062,
+      0.124,
+      0.254
+    ],
+    "bias_mm_day_median": 1.499,
+    "rel_bias_median": 1.97,
+    "share_cells_anomaly_r_above_0_5": 0.03
+  },
+  "rain_fed": {
+    "cells": 808,
+    "seasonal_r_quartiles": [
+      0.478,
+      0.57,
+      0.642
+    ],
+    "anomaly_r_quartiles": [
+      0.126,
+      0.32,
+      0.483
+    ],
+    "bias_mm_day_median": 1.154,
+    "rel_bias_median": 1.542,
+    "share_cells_anomaly_r_above_0_5": 0.219
+  },
+  "note": "agreement with an independent product, not validation against field data"
+}

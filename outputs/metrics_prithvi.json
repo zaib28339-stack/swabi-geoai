@@ -1,0 +1,186 @@
+{
+  "model": {
+    "repo": "ibm-nasa-geospatial/Prithvi-EO-2.0-300M-TL-Sen1Floods11",
+    "config": "config.yaml",
+    "checkpoint": "Prithvi-EO-V2-300M-TL-Sen1Floods11.pt",
+    "bands": [
+      "BLUE",
+      "GREEN",
+      "RED",
+      "NIR_NARROW",
+      "SWIR_1",
+      "SWIR_2"
+    ],
+    "constant_scale": 0.0001,
+    "resize": null,
+    "missing_weights": 0,
+    "unexpected_weights": 0
+  },
+  "note": "Prithvi detects surface water on one clear Sentinel-2 day in the post-event window; Sentinel-1 labels use a median of the whole window. Neither is ground truth.",
+  "smoke_test": false,
+  "events": {
+    "2022": {
+      "sentinel2_day": "2022-09-07",
+      "clear_share_of_plains": 0.989,
+      "candidates": [
+        [
+          "2022-09-07",
+          0.989
+        ],
+        [
+          "2022-09-02",
+          0.971
+        ],
+        [
+          "2022-08-28",
+          0.969
+        ],
+        [
+          "2022-08-31",
+          0.841
+        ],
+        [
+          "2022-08-23",
+          0.382
+        ],
+        [
+          "2022-09-05",
+          0.141
+        ],
+        [
+          "2022-08-21",
+          0.007
+        ],
+        [
+          "2022-08-26",
+          0.0
+        ]
+      ],
+      "tiles": 64,
+      "pixel_agreement": {
+        "pixels": 10599753,
+        "s1_flood_share": 0.0179,
+        "prithvi_flood_share": 0.0236,
+        "iou": 0.537,
+        "s1_flood_found_by_prithvi": 0.809,
+        "prithvi_flood_confirmed_by_s1": 0.615
+      },
+      "cells_flooded_prithvi": 3783,
+      "cells_flooded_s1": 2947,
+      "s1_flood_cells_also_prithvi": 0.83,
+      "susceptibility_vs_prithvi": {
+        "n_flood": 3783,
+        "n_dry": 117051,
+        "roc_auc": 0.909,
+        "pr_auc": 0.166,
+        "base_rate": 0.031,
+        "median_percentile": 94.1,
+        "share_in_top20pct": 0.946
+      },
+      "susceptibility_vs_s1_same_clear_cells": {
+        "n_flood": 2947,
+        "n_dry": 115471,
+        "roc_auc": 0.965,
+        "pr_auc": 0.325,
+        "base_rate": 0.025,
+        "median_percentile": 96.1,
+        "share_in_top20pct": 0.988
+      },
+      "ahp_vs_prithvi": {
+        "n_flood": 3783,
+        "n_dry": 117051,
+        "roc_auc": 0.878,
+        "pr_auc": 0.23,
+        "base_rate": 0.031,
+        "median_percentile": 92.5,
+        "share_in_top20pct": 0.822
+      }
+    },
+    "2025": {
+      "sentinel2_day": "2025-08-27",
+      "clear_share_of_plains": 0.985,
+      "candidates": [
+        [
+          "2025-08-27",
+          0.985
+        ],
+        [
+          "2025-08-22",
+          0.978
+        ],
+        [
+          "2025-09-04",
+          0.842
+        ],
+        [
+          "2025-08-20",
+          0.829
+        ],
+        [
+          "2025-08-25",
+          0.826
+        ],
+        [
+          "2025-09-01",
+          0.796
+        ],
+        [
+          "2025-09-03",
+          0.569
+        ],
+        [
+          "2025-08-30",
+          0.018
+        ],
+        [
+          "2025-08-15",
+          0.01
+        ],
+        [
+          "2025-08-17",
+          0.0
+        ]
+      ],
+      "tiles": 64,
+      "pixel_agreement": {
+        "pixels": 10558455,
+        "s1_flood_share": 0.0205,
+        "prithvi_flood_share": 0.0255,
+        "iou": 0.072,
+        "s1_flood_found_by_prithvi": 0.151,
+        "prithvi_flood_confirmed_by_s1": 0.121
+      },
+      "cells_flooded_prithvi": 4066,
+      "cells_flooded_s1": 3412,
+      "s1_flood_cells_also_prithvi": 0.178,
+      "susceptibility_vs_prithvi": {
+        "n_flood": 4066,
+        "n_dry": 114169,
+        "roc_auc": 0.891,
+        "pr_auc": 0.166,
+        "base_rate": 0.034,
+        "median_percentile": 93.8,
+        "share_in_top20pct": 0.914
+      },
+      "susceptibility_vs_s1_same_clear_cells": {
+        "n_flood": 3412,
+        "n_dry": 94582,
+        "roc_auc": 0.987,
+        "pr_auc": 0.813,
+        "base_rate": 0.035,
+        "median_percentile": 97.0,
+        "share_in_top20pct": 0.979
+      },
+      "ahp_vs_prithvi": {
+        "n_flood": 4066,
+        "n_dry": 114169,
+        "roc_auc": 0.879,
+        "pr_auc": 0.244,
+        "base_rate": 0.034,
+        "median_percentile": 92.1,
+        "share_in_top20pct": 0.803
+      }
+    }
+  },
+  "recovered_from": "Rebuilt by src/fm/recover_run.py from the printed output of the first Colab run (outputs/fm/colab_run1.ipynb); the run's own files were lost when its Colab session ended."
+}

@@ -70,7 +70,7 @@ def run():
     nb, h, w = arr.shape
     assert nb == len(C.SWABI_BANDS), f"swabi_stack has {nb} bands, expected {len(C.SWABI_BANDS)}"
     flat = pd.DataFrame(arr.reshape(nb, -1).T, columns=C.SWABI_BANDS)
-    valid = flat[C.FEATURES[:3]].notna().all(1).values
+    valid = flat[C.FEATURES[:3]].notna().all(axis=1).values
     X = flat.loc[valid, cols]
 
     prob = np.full(h * w, np.nan, dtype="float32")

@@ -62,6 +62,15 @@ def load_json(name):
     return json.loads(p.read_text()) if p.exists() else None
 
 
+def season(window):
+    """'07-01 to 09-10' -> '1 Jul–10 Sep'."""
+    try:
+        a, b = (pd.Timestamp(f"2000-{d.strip()}") for d in window.split(" to "))
+        return f"{a.day} {a:%b}–{b.day} {b:%b}"
+    except Exception:
+        return window
+
+
 @st.cache_data
 def load_ts():
     p = D / "water_ts.csv.gz"
@@ -136,8 +145,10 @@ top_k = st.sidebar.slider("Number of priority cells", 5, 100, 25, 5)
 show_hills = st.sidebar.checkbox("Outline hill cells (outside the flood model's domain)",
                                  value=decision.startswith("Flood") and "hill_cell" in cells)
 st.sidebar.caption("See the **Limitations** tab before using the ranking.")
+AOA_LAYER = "Where the flood model extrapolates (purple)"
 overlay = st.sidebar.selectbox("Background layer", ["none", "ML susceptibility (relative score)", "AHP susceptibility",
-                                                    "Conformal class (blue low · yellow uncertain · red high)"])
+                                                    "Conformal class (blue low · yellow uncertain · red high)"]
+                               + ([AOA_LAYER] if (D / "aoa.png").exists() else []))
 
 # --------------------------------------------------------------------------- scoring
 X = norm_matrix(cells, crit)
@@ -170,7 +181,8 @@ with tab_map:
     b = cells.total_bounds
     m = folium.Map(location=[(b[1] + b[3]) / 2, (b[0] + b[2]) / 2], zoom_start=10, tiles="OpenStreetMap")
     ov = load_json("overlays.json") or {}
-    png = {"ML susceptibility (relative score)": "susceptibility", "AHP susceptibility": "ahp"}.get(overlay)
+    png = {"ML susceptibility (relative score)": "susceptibility", "AHP susceptibility": "ahp",
+           AOA_LAYER: "aoa"}.get(overlay)
     if overlay.startswith("Conformal"):
         png = "conformal"
     if png and png in ov:
@@ -198,7 +210,9 @@ with tab_map:
     if out and out.get("last_active_drawing"):
         st.session_state["cell"] = out["last_active_drawing"]["properties"]["cell_id"]
     st.caption("Black outlines = priority cells" + (", dashed outlines = hill cells outside the flood model's domain"
-               if show_hills and n_hill else "") + ". Click a cell to open it in the Cell explorer tab.")
+               if show_hills and n_hill else "") + (", purple = pixels outside the flood model's area of "
+               "applicability (unlike any training point, see Limitations)" if png == "aoa" else "")
+               + ". Click a cell to open it in the Cell explorer tab.")
     if decision.startswith("Flood") and n_hill:
         st.warning(HILL_NOTE)
     cols = ["rank", "cell_id", "score"] + [crit[k][0] for k in keys] + \
@@ -219,11 +233,18 @@ with tab_map:
               for _, r in table.iterrows()]
     brief += ["", "## Caveats (see the Limitations tab of the app)", ""]
     if decision.startswith("Flood"):
+        pr_ = (load_json("metrics_population_layers.json") or {}).get("census_scaled_expected_people_across_layers")
         brief += ["* Flood scores reflect river and plain flooding of the 2022 and 2025 events; skill across events is unproven.",
                   "* " + HILL_NOTE if HILL_NOTE else "",
-                  "* Probabilities and exposure rest on an assumed flood prevalence; population is a WorldPop 2020 estimate."]
+                  "* Probabilities and exposure rest on an assumed flood prevalence; population is a WorldPop 2020 estimate"
+                  + (f" (expected people exposed, census-scaled: {pr_[0]:,} with GHS-POP 2020 to {pr_[1]:,} with WorldPop)."
+                     if pr_ else ".")]
     else:
+        wc_ = (load_json("metrics_wapor_check.json") or {}).get("all_cells") or {}
         brief += ["* Water stress uses FAO WaPOR relative ET; the forecast has modest skill over climatology.",
+                  (f"* WaPOR's month-to-month anomalies agree only weakly with MODIS MOD16 (median correlation "
+                   f"{wc_['anomaly_r_quartiles'][1]:.2f} per cell), so treat single-cell anomalies with caution."
+                   if wc_ else ""),
                   "* The irrigated / rain-fed split is a threshold on pre-monsoon relative ET and has not been field-checked."]
     brief += ["* The ranking supports, and does not replace, expert and local judgement."]
     d1, d2 = st.columns(2)
@@ -267,6 +288,9 @@ with tab_cell:
     if "hill_cell" in r and bool(r["hill_cell"]):
         st.warning(f"Hill cell: {r['steep_share']:.0%} of its pixels have slope ≥ 5°. The flood model cannot assess "
                    f"flash floods here, so its low flood score is not evidence of safety.")
+    if "share_outside_aoa" in r and pd.notna(r["share_outside_aoa"]) and r["share_outside_aoa"] > 0.5:
+        st.warning(f"{r['share_outside_aoa']:.0%} of this cell lies outside the flood model's area of applicability: "
+                   f"its terrain and land cover are unlike any training point, so its flood score is an extrapolation.")
     a, bcol = st.columns(2)
     with a:
         st.subheader("Flood")
@@ -277,7 +301,8 @@ with tab_cell:
                               ("High-risk share (conformal)", "share_high", "{:.0%}"),
                               ("Uncertain share (conformal)", "share_uncertain", "{:.0%}"),
                               ("AHP susceptibility", "ahp", "{:.2f}"), ("People in conformal high-risk pixels", "pop_exposed", "{:,.0f}"),
-                              ("Share of steep pixels (≥ 5°)", "steep_share", "{:.0%}")]:
+                              ("Share of steep pixels (≥ 5°)", "steep_share", "{:.0%}"),
+                              ("Share outside the area of applicability", "share_outside_aoa", "{:.0%}")]:
             if col in r and pd.notna(r[col]):
                 st.write(f"**{lbl}:** " + fmt.format(r[col]))
         if isinstance(r.get("top_drivers"), str):
@@ -328,6 +353,24 @@ with tab_ev:
                    f"{ex['total_people'] / census:.0%} of it; the scaled column multiplies by {k:.2f}, which assumes the "
                    f"shortfall is spread evenly. Raw model scores above 0.5 cover {ex['raw_share_score_above_0_5']:.0%} "
                    f"of pixels.")
+        pl = load_json("metrics_population_layers.json") or {}
+        if pl.get("layers"):
+            names = {"worldpop": "WorldPop 2020", "ghs_pop": "GHS-POP 2020 (R2023A)"}
+            prev = [s_["prevalence"] for s_ in ex["scenarios"]]
+            st.write(f"**A second population layer.** Exposure depends on where a layer places people, not only on how "
+                     f"many it counts. Expected people exposed at {pl['prevalence']:.0%} prevalence:")
+            st.dataframe(pd.DataFrame([{
+                "layer": names.get(k, k), "people in the mapped pixels": v["total_people"],
+                "expected people exposed": v["expected_people"],
+                "census-scaled": v["expected_people_census_scaled"],
+                f"census-scaled, {min(prev):.0%}–{max(prev):.0%} prevalence":
+                    f"{v['expected_people_range_census_scaled'][0]:,}–{v['expected_people_range_census_scaled'][1]:,}",
+                "share of people in pixels with p > 0.5": f"{v['share_in_pixels_p_above_0_5']:.1%}"}
+                for k, v in pl["layers"].items()]), hide_index=True, width="stretch")
+            exl = "; ".join(f"{k.upper()} {why}" for k, why in (pl.get("excluded_layers") or {}).items())
+            st.caption("Both layers are scaled to the 2023 census the same way, so the difference comes from where each "
+                       "puts people relative to the flood-prone cells. Report the range across layers, not one number."
+                       + (f" Not used: {exl}." if exl else ""))
     if mt:
         st.subheader("Flood susceptibility models (spatial block cross-validation)")
         st.write(f"Selected model: **{mt['selected']['model']}** on **{mt['selected']['features']}** features")
@@ -351,6 +394,24 @@ with tab_ev:
             st.write(f"**Conformal prediction:** target coverage {cc['target_coverage']:.0%}, achieved "
                      f"{cc['coverage']:.1%} (flooded {cc['coverage_flood']:.1%}, dry {cc['coverage_dry']:.1%}); "
                      f"{cc['share_uncertain']:.0%} of samples flagged uncertain.")
+    da = load_json("metrics_design_accuracy.json") or {}
+    if da.get("spatial_cv"):
+        fs_ = da["spatial_cv"]["design_weighted"]["flood_share"]
+        st.subheader("Accuracy at the valley's true flood share (design-based)")
+        st.write(f"The scores above are on the training sample, which holds one flooded point for every two dry ones. "
+                 f"In the labelled valley only {fs_:.1%} of cells flooded. Weighting each sample point by the number of "
+                 f"valley cells it stands for (a design-based estimate, Wadoux et al. 2021) gives the accuracy a user of "
+                 f"the map would see:")
+        rows = []
+        for cv_, lab in (("random_cv", "random CV"), ("spatial_cv", "spatial CV (10 km blocks)")):
+            s_, w_ = da[cv_]["unweighted"], da[cv_]["design_weighted"]
+            rows.append({"validation": lab, "ROC-AUC, sample": s_["roc_auc"], "PR-AUC, sample": s_["pr_auc"],
+                         "ROC-AUC, valley": w_["roc_auc"], "PR-AUC, valley": w_["pr_auc"],
+                         "PR-AUC, valley, 95 % interval": fmt_ci(w_["ci95"]["pr_auc"]),
+                         "precision at 0.5, valley": w_["precision_at_0_5"], "recall at 0.5, valley": w_["recall_at_0_5"]})
+        st.dataframe(pd.DataFrame(rows).round(3), hide_index=True, width="stretch")
+        st.caption(f"Ranking (ROC-AUC) does not depend on how rare floods are; precision does. Model: {da['model']}. "
+                   f"Intervals from a stratified bootstrap. Valley = {da['population']}.")
     au = load_json("audit_checks.json") or {}
     if au.get("slope_coupling"):
         sl = au["slope_coupling"]
@@ -383,6 +444,68 @@ with tab_ev:
                        f"{eo['flooded_2025_within_1km_of_flooded_2022']:.0%} of 2025 flood samples lie within 1 km of a 2022 one, "
                        f"and 2022 also includes historical MODIS floods. This test therefore cannot separate poor "
                        f"transfer from differences in geography and label construction.")
+        edr = load_json("metrics_event_drivers.json") or {}
+        if edr.get("events"):
+            e22, e25 = edr["events"]["2022"], edr["events"]["2025"]
+            st.caption(f"Neither season stood out in CHIRPS rainfall ({season(edr['window'])}, {edr['years'][0]}–"
+                       f"{edr['years'][1]}): valley totals rank {e22['valley_total_mm']['rank']} (2022) and "
+                       f"{e25['valley_total_mm']['rank']} (2025) of {e22['valley_total_mm']['of']} years, and the wettest "
+                       f"day at any Swabi pixel ranks {e22['swabi_max_1day_pixel_mm']['rank']} and "
+                       f"{e25['swabi_max_1day_pixel_mm']['rank']}. Rainfall measured at CHIRPS's ~5 km scale does not "
+                       f"explain either event.")
+    pm = load_json("metrics_prithvi.json") or {}
+    tm = load_json("metrics_terramind.json") or {}
+    t1 = load_json("metrics_terramind_run1.json") or {}
+    if pm.get("events") or tm.get("folds"):
+        st.subheader("Earth-observation foundation models")
+    if pm.get("events"):
+        st.write("**Prithvi-EO-2.0, fine-tuned on Sen1Floods11,** maps surface water on one clear Sentinel-2 day after "
+                 "each flood: an independent look at the flood labels and at the map.")
+        st.dataframe(pd.DataFrame([{
+            "event": e, "Sentinel-2 day": v["sentinel2_day"],
+            "overlap with Sentinel-1 labels (IoU)": v["pixel_agreement"]["iou"],
+            "Sentinel-1 flood pixels Prithvi also finds": f"{v['pixel_agreement']['s1_flood_found_by_prithvi']:.0%}",
+            "ROC-AUC of the susceptibility map on Prithvi water": v["susceptibility_vs_prithvi"]["roc_auc"],
+            "ROC-AUC of the AHP overlay on Prithvi water": v["ahp_vs_prithvi"]["roc_auc"]}
+            for e, v in pm["events"].items()]), hide_index=True, width="stretch")
+        iou = {e: v["pixel_agreement"]["iou"] for e, v in pm["events"].items()}
+        st.caption(pm.get("note", "") + " The susceptibility map ranks Prithvi's water highly in both years."
+                   + (" The labels agree far less in 2025 than in 2022: in the figure at the bottom of this tab, the 2025 "
+                      "Sentinel-1 labels are scattered field-sized patches while Prithvi sees water mainly along the "
+                      "rivers, so part of the 2025 labels may be ponding or irrigation rather than river flooding."
+                      if iou.get("2025", 1) < 0.5 * iou.get("2022", 0) else ""))
+    if tm.get("folds"):
+        rows = []
+        for t_, v in sorted(tm["folds"].items(), key=lambda kv: kv[1]["setup"]["fold"]):
+            g, d_ = v["gentle"], v["gentle"]["terramind_minus_xgb_both"]["roc_auc"]
+            rows.append({"fold": v["setup"]["fold"], "test points (slope < 5°)": g["terramind"].get("n"),
+                         "TerraMind ROC-AUC": g["terramind"]["roc_auc"], "XGBoost ROC-AUC": g["xgb_both"]["roc_auc"],
+                         "difference, 95 % block-bootstrap interval": f"{d_['diff']:+.3f} {fmt_ci(d_['ci95'], signed=True)}"})
+        st.write("**TerraMind** (small version, frozen encoder with a U-Net decoder) fine-tuned on pre-event Sentinel-2, "
+                 "Sentinel-1 and elevation patches, trained on 2022 and tested on 2025 in held-out 10 km blocks, "
+                 "against XGBoost (engineered + embedding features) on the same points:")
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+        po = (((tm.get("summary") or {}).get("event") or {}).get("pooled") or {}).get("gentle") or {}
+        txt = []
+        if po:
+            dp = po["terramind_minus_xgb_both"]["roc_auc"]
+            verdict = ("the foundation model transfers between floods worse, not better" if dp["ci95"][1] < 0 else
+                       "the foundation model transfers better" if dp["ci95"][0] > 0 else "no clear difference")
+            low = [r_["fold"] for r_ in rows if r_["TerraMind ROC-AUC"] < 0.5]
+            txt.append(f"Pooled over the folds, TerraMind − XGBoost ROC-AUC is {dp['diff']:+.3f} "
+                       f"{fmt_ci(dp['ci95'], signed=True)}: {verdict}"
+                       + (f"; on fold{'s' if len(low) > 1 else ''} {', '.join(map(str, low))} it ranks dry places above "
+                          f"flooded ones (ROC-AUC below 0.5)." if low else "."))
+        sp = [v for k, v in sorted((t1.get("folds") or {}).items()) if k.endswith("_space")]
+        if sp:
+            txt.append("Held-out places within the same two events (first run): " + "; ".join(
+                f"fold {v['setup']['fold']} TerraMind {v['gentle']['terramind']['roc_auc']} vs XGBoost "
+                f"{v['gentle']['xgb_both']['roc_auc']}" for v in sp) + ".")
+        r0, n0 = (t1.get("folds") or {}).get("f0_event"), tm["folds"].get("f0_event")
+        if r0 and n0:
+            txt.append(f"Fold 0 was trained twice on the same patches: ROC-AUC {r0['gentle']['terramind']['roc_auc']} and "
+                       f"{n0['gentle']['terramind']['roc_auc']}, so training randomness alone moves TerraMind by about that much.")
+        st.caption(" ".join(txt))
     if va.get("flash_flood_scars_2025"):
         f = va["flash_flood_scars_2025"]; fa = va.get("ahp_flash_flood_scars_2025") or {}
         st.write(f"**Independent test — Gadoon 2025 flash-flood scars ({f['n_points']} points):** median ML percentile "
@@ -455,6 +578,16 @@ with tab_ev:
             ep = wa["lstm_val_mae_by_epoch"]
             st.caption(f"LSTM: lowest validation error after training round {int(np.argmin(ep)) + 1} of {len(ep)}; "
                        f"that checkpoint is the one evaluated.")
+        wc = load_json("metrics_wapor_check.json") or {}
+        if wc.get("all_cells"):
+            ac, ic, rc = wc["all_cells"], wc["irrigated"], wc["rain_fed"]
+            st.write(f"**Does an independent product see the same signal?** WaPOR against MODIS MOD16 evapotranspiration, "
+                     f"{wc['period'][0][:4]}–{wc['period'][1][:4]}, {ac['cells']:,} cropland cells: the seasonal cycle "
+                     f"agrees moderately (median r {ac['seasonal_r_quartiles'][1]:.2f}), month-to-month anomalies weakly "
+                     f"(median r {ac['anomaly_r_quartiles'][1]:.2f}; irrigated {ic['anomaly_r_quartiles'][1]:.2f}, rain-fed "
+                     f"{rc['anomaly_r_quartiles'][1]:.2f}). WaPOR is higher by a median {ac['bias_mm_day_median']:.1f} mm/day.")
+            st.caption(wc.get("note", "").capitalize() + ". The stress index uses anomalies, so it has little independent "
+                       "support, least in irrigated cells. MOD16's low level does not make it the better product.")
         if wa.get("rain_missing_from"):
             by = ", ".join(f"{FCST_SHORT.get(k, k)}: {v} cells" for k, v in (wa.get("current_forecast_by") or {}).items())
             st.caption(f"CHIRPS rainfall reaches Earth Engine months late and was not yet published from "
@@ -473,12 +606,19 @@ with tab_ev:
     for name, cap in [("roc_pr_calibration", "ROC, precision–recall and calibration"),
                       ("featureset_comparison", "Engineered factors vs AlphaEarth embeddings"),
                       ("shap_summary", "SHAP feature effects"), ("water_forecast", "Water-stress forecast"),
+                      ("prithvi_check", "Prithvi-EO-2.0 water vs Sentinel-1 flood labels, flooded share of each 90 m "
+                                        "cell (light grey = assessed, no flood; white = not assessed)"),
+                      ("wapor_vs_mod16", "WaPOR v3 vs MODIS MOD16 evapotranspiration over Swabi cropland"),
                       ("eda_distributions", "Factor distributions"), ("cnn_training", "CNN training")]:
         if (figs / f"{name}.png").exists():
             st.image(str(figs / f"{name}.png"), caption=cap)
 
-def water_limitation(wa_):
+def water_limitation(wa_, wc_=None):
     txt = "Relative ET (AETI/RET) from FAO WaPOR v3 is a proxy for crop water stress. "
+    if wc_ and wc_.get("all_cells"):
+        txt += (f"Its month-to-month anomalies agree only weakly with MODIS MOD16 (median correlation "
+                f"{wc_['all_cells']['anomaly_r_quartiles'][1]:.2f} per cell; {wc_['irrigated']['anomaly_r_quartiles'][1]:.2f} "
+                f"in irrigated cells), so the stress signal has little independent support. ")
     if wa_:
         b = wa_["selected_forecaster"]
         ci = (wa_.get("skill_ci95_cell_bootstrap") or {}).get("skill_" + b)
@@ -500,6 +640,22 @@ def water_limitation(wa_):
                   "pre-monsoon relative ET and has not been field-checked.")
 
 
+def labels_item(pm_):
+    """Limitation on the flood labels, worded from the Prithvi cross-check."""
+    if not pm_.get("events") or not {"2022", "2025"} <= set(pm_["events"]):
+        return ("The flood labels are not cross-checked.", "Run src.fm.prithvi_check.")
+    ev = pm_["events"]
+    iou = {e: ev[e]["pixel_agreement"]["iou"] for e in ("2022", "2025")}
+    roc = {e: ev[e]["susceptibility_vs_prithvi"]["roc_auc"] for e in ("2022", "2025")}
+    body = (f"Prithvi-EO-2.0 water on a clear Sentinel-2 day overlaps the Sentinel-1 labels with IoU {iou['2022']:.2f} "
+            f"in 2022 and {iou['2025']:.2f} in 2025. The susceptibility map ranks Prithvi's water highly in both years "
+            f"(ROC-AUC {roc['2022']:.2f} and {roc['2025']:.2f}).")
+    if iou["2025"] < 0.5 * iou["2022"]:
+        return ("The 2025 flood labels are uncertain.",
+                body + " The 2025 labels agree far less: part of them may be ponding or irrigation rather than river flooding.")
+    return ("The flood labels agree with an independent water map.", body)
+
+
 with tab_lim:
     mt_ = load_json("metrics_tabular.json") or {}
     ce_ = load_json("metrics_cross_event.json") or {}
@@ -507,6 +663,12 @@ with tab_lim:
     ex_ = load_json("metrics_exposure.json") or {}
     au_ = load_json("audit_checks.json") or {}
     wa_ = load_json("metrics_water.json") or {}
+    ao_ = load_json("metrics_aoa.json") or {}
+    da_ = (load_json("metrics_design_accuracy.json") or {}).get("spatial_cv") or {}
+    pl_ = load_json("metrics_population_layers.json") or {}
+    wc_ = load_json("metrics_wapor_check.json") or {}
+    pm_ = load_json("metrics_prithvi.json") or {}
+    tp_ = ((((load_json("metrics_terramind.json") or {}).get("summary") or {}).get("event") or {}).get("pooled") or {}).get("gentle") or {}
     cc_ = mt_.get("conformal_cv") or {}
     g_ = ce_.get("embedding_gain") or {}
     rr = [r for r in ce_.get("results", []) if r["test"] == "event+space"]
@@ -524,19 +686,48 @@ with tab_lim:
          f"(new places too), ROC-AUC was {roc_rng}, and the embedding gain did not carry over ("
          + "; ".join(f"{k.replace('->', ' → ')}: {v['pr_auc_gain']:+.3f} {fmt_ci(v['ci95'], signed=True)}" for k, v in g_.items())
          + "). The two label sets differ in where they flooded and how they were built, and the model has no "
-           "event-rainfall input."),
+           "event-rainfall input."
+         + ((" A foundation model does no better: TerraMind trained on 2022 trails XGBoost on 2025"
+             if tp_["terramind_minus_xgb_both"]["roc_auc"]["ci95"][1] < 0 else
+             " TerraMind trained on 2022 is not clearly better than XGBoost on 2025")
+            + f" (pooled ROC-AUC difference {tp_['terramind_minus_xgb_both']['roc_auc']['diff']:+.3f} "
+              f"{fmt_ci(tp_['terramind_minus_xgb_both']['roc_auc']['ci95'], signed=True)})." if tp_ else "")),
+        ("Precision on the map is lower than on the training sample.",
+         (f"Spatial-CV PR-AUC is {da_['unweighted']['pr_auc']:.3f} on the training sample, which holds one flooded point "
+          f"for every two dry ones, but {da_['design_weighted']['pr_auc']:.3f} {fmt_ci(da_['design_weighted']['ci95']['pr_auc'])} "
+          f"at the valley's true flood share ({da_['design_weighted']['flood_share']:.1%}). At a 0.5 threshold, about "
+          f"{da_['design_weighted']['precision_at_0_5']:.0%} of the cells flagged as flooded actually flooded, while "
+          f"{da_['design_weighted']['recall_at_0_5']:.0%} of flooded cells were flagged. Use the map to rank cells, not "
+          f"to count flooded ones." if da_ else "Not computed (run src.design_accuracy).")),
         ("Hills are outside the flood model's domain.",
          (HILL_NOTE + " ") + (f"Within Swabi, the Gadoon 2025 scar points have a median percentile of "
-         f"{scar['median_percentile']:.0f} ({scar['share_in_top20pct']:.0%} in the top 20 %), and the news-reported places "
-         f"{news['median_percentile']:.0f} ({news['share_in_top20pct']:.0%} in the top 20 %)." if scar and news else "")),
+         f"{scar['median_percentile']:.1f} ({scar['share_in_top20pct']:.0%} in the top 20 %), and the news-reported places "
+         f"{news['median_percentile']:.1f} ({news['share_in_top20pct']:.0%} in the top 20 %)." if scar and news else "")),
+        ("Where the model extrapolates, its map is less reliable.",
+         (f"{ao_['swabi']['share_pixels_outside_aoa']:.1%} of Swabi's pixels ({ao_['swabi']['share_people_outside_aoa']:.1%} "
+          f"of its people) have predictors unlike any training point (outside the area of applicability, Meyer & Pebesma "
+          f"2021); {ao_['swabi']['share_of_outside_pixels_in_hill_cells']:.0%} of them lie in hill cells. Under spatial CV, "
+          f"ROC-AUC falls from {ao_['skill_by_cv_di_quintile'][0]['roc_auc']:.3f} for the training points most like the rest to "
+          f"{ao_['skill_by_cv_di_quintile'][-1]['roc_auc']:.3f} for the least alike. Background layer: "
+          f"'Where the flood model extrapolates'.") if ao_ else "Not computed (run src.aoa)."),
         ("Probabilities and exposure rest on an assumed flood prevalence.",
          f"Scores are rescaled to {ex_.get('prevalence_used', 0.05):.0%} of pixels flooding in an event like 2022/2025. "
          f"The model is overconfident, so expected people exposed only moves from {min(ppl):,} to {max(ppl):,} across "
-         f"1–20 % prevalence. Report a range, not a single number." if ppl else "See Model evidence."),
+         f"1–20 % prevalence. Report a range, not a single number."
+         + (f" The population layer matters more: census-scaled, {pl_['census_scaled_expected_people_across_layers'][0]:,} "
+            f"people with GHS-POP 2020 against {pl_['census_scaled_expected_people_across_layers'][1]:,} with WorldPop, "
+            f"at {pl_['prevalence']:.0%} prevalence." if pl_ else "") if ppl else "See Model evidence."),
         ("Population counts are estimates and likely low.",
          f"WorldPop 2020 sums to {pop_.get('pop_total_stack', 0):,} in the district, "
          f"{pop_.get('pop_vs_census_2023', float('nan')):.0%} of the 2023 census ({pop_.get('pop_census_2023', 0):,}). "
-         f"A census-scaled column is shown for comparison only." if pop_ else "WorldPop 2020 is used for population."),
+         f"A census-scaled column is shown for comparison only."
+         + (f" In the mapped pixels GHS-POP 2020 sums to {pl_['layers']['ghs_pop']['total_people']:,} "
+            f"({pl_['layers']['ghs_pop']['total_people'] / pl_['census_2023']:.0%} of the census)"
+            + (" but places far fewer people in flood-prone cells."
+               if pl_["layers"]["ghs_pop"]["share_in_pixels_p_above_0_5"]
+               < 0.5 * pl_["layers"]["worldpop"]["share_in_pixels_p_above_0_5"] else ".")
+            if pl_.get("layers", {}).get("ghs_pop") and pl_["layers"].get("worldpop") else "")
+         if pop_ else "WorldPop 2020 is used for population."),
         ("Uncertainty classes are slightly under-covered.",
          f"Conformal sets target 90 % coverage; under spatial CV they reached {cc_.get('coverage', float('nan')):.1%} "
          f"(dry samples {cc_.get('coverage_dry', float('nan')):.1%}); the guarantee assumes exchangeable data, which "
@@ -544,13 +735,14 @@ with tab_lim:
         ("The expert AHP overlay is weak on the plains.",
          "ROC-AUC 0.64 on the valley labels. Within the hills it ranks the scars well (AUC 0.96), consistent with its "
          "weight on low HAND and closeness to rivers, but that rests on one storm area."),
-        ("Water stress and its forecast are approximate.", water_limitation(wa_)),
+        ("Water stress and its forecast are approximate.", water_limitation(wa_, wc_)),
         ("Several evidence sets are small.",
          "Hill scars: 56 pixels in one area from one storm. News agent: 8 places (geocoding checked, flooding not). "
          "Treat both as indications, not validation."),
+        labels_item(pm_),
         ("Susceptibility is not a forecast.",
          "The map shows where flooding has been likely, not when. The tool supports, and does not replace, expert "
-         "and local judgement. Prithvi and TerraMind fine-tuning were not done."),
+         "and local judgement."),
     ]
     for i, (head, body) in enumerate(items, 1):
         st.markdown(f"**{i}. {head}** {body}")
@@ -573,9 +765,13 @@ and agricultural water support.
   irrigated vs rain-fed classification, and 1–3 dekad forecasts chosen on a 2024 validation year.
 * **Decision support:** user-set weights (sliders or AHP pairwise comparison with consistency check), ranking,
   Monte Carlo weight sensitivity and downloadable decision brief.
+* **Checks:** where the flood model extrapolates (area of applicability), accuracy at the valley's true flood share
+  (design-based), a second population layer, WaPOR against MODIS evapotranspiration, and two Earth-observation
+  foundation models (Prithvi-EO-2.0 and TerraMind) as cross-checks.
 
 Susceptibility shows *where* flooding is likely, not *when*. The tool supports, and does not replace, expert judgement.
 
-Data: Copernicus Sentinel-1/2 and DEM, MERIT Hydro, CHIRPS, FAO WaPOR, ESA WorldCover, WorldPop, JRC GSW, SoilGrids,
-Global Flood Database. The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind.
+Data: Copernicus Sentinel-1/2 and DEM, MERIT Hydro, CHIRPS, FAO WaPOR, ESA WorldCover, WorldPop, GHS-POP (JRC),
+MODIS MOD16, JRC GSW, SoilGrids, Global Flood Database. The AlphaEarth Foundations Satellite Embedding dataset is
+produced by Google and Google DeepMind. Models: Prithvi-EO-2.0 (IBM and NASA) and TerraMind (IBM and ESA).
 """)

@@ -1,0 +1,25 @@
+{
+  "fold": 1,
+  "lat0": 34.05717897228342,
+  "test_blocks": 20,
+  "val_blocks": 10,
+  "patches": 857,
+  "by_split": {
+    "2022_train": 342,
+    "2022_val": 84,
+    "2025_train": 385,
+    "2025_val": 46
+  },
+  "flood_centre_share": {
+    "train": 0.508,
+    "val": 0.5
+  },
+  "eval_points": {
+    "space": 600,
+    "event": 300
+  },
+  "eval_flood_share": {
+    "space": 0.332,
+    "event": 0.21
+  }
+}

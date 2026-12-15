@@ -2,164 +2,164 @@
   "n_cells": 1452,
   "period": [
     "2018-01-01",
-    "2026-11-11"
+    "2026-11-21"
   ],
   "irrigated_threshold_re": 0.437,
   "share_irrigated": 0.44,
   "test_scores": {
     "persistence": {
       "h1": {
-        "mae": 0.0575,
-        "rmse": 0.0738
+        "mae": 0.0571,
+        "rmse": 0.0733
       },
       "h2": {
-        "mae": 0.0916,
-        "rmse": 0.1158
+        "mae": 0.0935,
+        "rmse": 0.1182
       },
       "h3": {
-        "mae": 0.1226,
-        "rmse": 0.1543
+        "mae": 0.1259,
+        "rmse": 0.1573
       }
     },
     "climatology": {
       "h1": {
-        "mae": 0.0757,
-        "rmse": 0.1028
+        "mae": 0.0828,
+        "rmse": 0.116
       },
       "h2": {
-        "mae": 0.0789,
-        "rmse": 0.1077
+        "mae": 0.0856,
+        "rmse": 0.12
       },
       "h3": {
-        "mae": 0.0818,
-        "rmse": 0.1137
+        "mae": 0.0886,
+        "rmse": 0.126
       }
     },
     "xgboost_lags": {
       "h1": {
-        "mae": 0.0459,
-        "rmse": 0.0608
+        "mae": 0.0509,
+        "rmse": 0.0705
       },
       "h2": {
-        "mae": 0.0626,
-        "rmse": 0.0833
+        "mae": 0.0656,
+        "rmse": 0.0893
       },
       "h3": {
-        "mae": 0.0784,
-        "rmse": 0.1052
+        "mae": 0.0833,
+        "rmse": 0.1143
       }
     },
     "xgboost_no_rain": {
       "h1": {
-        "mae": 0.0507,
-        "rmse": 0.0675
+        "mae": 0.0538,
+        "rmse": 0.0734
       },
       "h2": {
-        "mae": 0.0673,
-        "rmse": 0.0875
+        "mae": 0.0713,
+        "rmse": 0.0955
       },
       "h3": {
-        "mae": 0.0826,
-        "rmse": 0.1099
+        "mae": 0.0868,
+        "rmse": 0.1182
       }
     },
     "lstm": {
       "h1": {
-        "mae": 0.048,
-        "rmse": 0.0624
+        "mae": 0.0503,
+        "rmse": 0.0659
       },
       "h2": {
-        "mae": 0.0655,
-        "rmse": 0.0857
+        "mae": 0.068,
+        "rmse": 0.0913
       },
       "h3": {
-        "mae": 0.085,
-        "rmse": 0.1121
+        "mae": 0.0839,
+        "rmse": 0.1153
       }
     }
   },
   "mean_mae": {
-    "persistence": 0.0906,
-    "climatology": 0.0788,
-    "xgboost_lags": 0.0623,
-    "xgboost_no_rain": 0.0669,
-    "lstm": 0.0662
+    "persistence": 0.0922,
+    "climatology": 0.0857,
+    "xgboost_lags": 0.0666,
+    "xgboost_no_rain": 0.0706,
+    "lstm": 0.0674
   },
   "skill_vs_climatology": {
-    "persistence": -0.149,
+    "persistence": -0.076,
     "climatology": 0.0,
-    "xgboost_lags": 0.209,
-    "xgboost_no_rain": 0.151,
-    "lstm": 0.16
+    "xgboost_lags": 0.223,
+    "xgboost_no_rain": 0.175,
+    "lstm": 0.213
   },
   "selected_forecaster": "xgboost_lags",
   "selected_on": "validation (2024) mean MAE",
   "best_without_rainfall": "xgboost_no_rain",
   "lstm_val_mae_by_epoch": [
+    0.0649,
+    0.0667,
+    0.0684,
+    0.07,
+    0.0651,
+    0.0646,
+    0.0636,
+    0.0645,
+    0.0641,
+    0.066,
+    0.0656,
     0.0655,
     0.0681,
-    0.0717,
-    0.0748,
-    0.0718,
-    0.0723,
-    0.0699,
-    0.0708,
-    0.0706,
-    0.0708,
-    0.0702,
-    0.071,
-    0.0705,
-    0.0706,
-    0.0714
+    0.067,
+    0.0667
   ],
-  "rain_missing_from": "2026-10-01",
+  "rain_missing_from": "2026-11-01",
   "current_forecast_by": {
     "xgboost_no_rain": 1452
   },
   "val_mean_mae": {
     "persistence": 0.1058,
     "climatology": 0.0642,
-    "xgboost_lags": 0.0569,
+    "xgboost_lags": 0.0585,
     "xgboost_no_rain": 0.0627,
-    "lstm": 0.0655
+    "lstm": 0.0636
   },
   "val_skill": {
     "persistence": -0.648,
     "climatology": 0.0,
-    "xgboost_lags": 0.114,
+    "xgboost_lags": 0.089,
     "xgboost_no_rain": 0.024,
-    "lstm": -0.02
+    "lstm": 0.01
   },
   "skill_ci95_cell_bootstrap": {
     "skill_persistence": [
-      -0.1666,
-      -0.1341
+      -0.0899,
+      -0.0619
     ],
     "skill_xgboost_lags": [
-      0.2017,
-      0.2171
+      0.2162,
+      0.2296
     ],
     "skill_xgboost_no_rain": [
-      0.1433,
-      0.16
+      0.1679,
+      0.1829
     ],
     "skill_lstm": [
-      0.1513,
-      0.1686
+      0.2062,
+      0.2216
     ],
     "mae_xgboost_minus_lstm": [
-      -0.0041,
-      -0.0037
+      -0.001,
+      -0.0005
     ]
   },
   "windows": {
-    "windows_possible": 448668,
+    "windows_possible": 450120,
     "windows_dropped_for_gaps": 0,
     "share_dropped_for_gaps": 0.0,
-    "windows_dropped_for_missing_rain": 2904,
+    "windows_dropped_for_missing_rain": 0,
     "train": 297660,
     "val": 49368,
-    "test": 92928,
+    "test": 97284,
     "purged_at_split_dates": 5808
   },
   "cells_with_current_model_forecast": 1452,

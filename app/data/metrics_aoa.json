@@ -1,0 +1,97 @@
+{
+  "method": "Meyer & Pebesma 2021 dissimilarity index; SHAP-weighted, standardised model inputs; threshold = largest non-outlier spatial-CV training DI (CAST)",
+  "n_training_points": 15000,
+  "predictors": 80,
+  "model_columns": 87,
+  "mean_training_distance": 2.0963,
+  "threshold_di": 0.4913,
+  "training_points_beyond_threshold_cv": 0.0204,
+  "weights_check": {
+    "rank_correlation_with_saved_top20": 0.958,
+    "top20_overlap": 16
+  },
+  "swabi": {
+    "pixels": 177238,
+    "share_pixels_outside_aoa": 0.0136,
+    "share_people_outside_aoa": 0.0057,
+    "cells_with_any_outside": 248,
+    "cells_mostly_outside": 12,
+    "cells": 1551,
+    "di_median": 0.2287,
+    "share_of_pixels_in_hill_cells": 0.238,
+    "share_of_outside_pixels_in_hill_cells": 0.799,
+    "share_outside_in_hill_cells": 0.045,
+    "share_outside_in_other_cells": 0.004
+  },
+  "skill_by_cv_di_quintile": [
+    {
+      "quintile": 1,
+      "di_range": [
+        0.09,
+        0.217
+      ],
+      "n": 3000,
+      "roc_auc": 0.982,
+      "pr_auc": 0.984,
+      "flood_share": 0.528
+    },
+    {
+      "quintile": 2,
+      "di_range": [
+        0.217,
+        0.252
+      ],
+      "n": 3001,
+      "roc_auc": 0.975,
+      "pr_auc": 0.964,
+      "flood_share": 0.387
+    },
+    {
+      "quintile": 3,
+      "di_range": [
+        0.252,
+        0.292
+      ],
+      "n": 2999,
+      "roc_auc": 0.977,
+      "pr_auc": 0.956,
+      "flood_share": 0.328
+    },
+    {
+      "quintile": 4,
+      "di_range": [
+        0.292,
+        0.349
+      ],
+      "n": 3000,
+      "roc_auc": 0.958,
+      "pr_auc": 0.888,
+      "flood_share": 0.257
+    },
+    {
+      "quintile": 5,
+      "di_range": [
+        0.349,
+        1.715
+      ],
+      "n": 3000,
+      "roc_auc": 0.939,
+      "pr_auc": 0.805,
+      "flood_share": 0.167
+    }
+  ],
+  "skill_inside_vs_outside": {
+    "inside": {
+      "n": 14694,
+      "roc_auc": 0.972,
+      "pr_auc": 0.951,
+      "flood_share": 0.339
+    },
+    "outside": {
+      "n": 306,
+      "roc_auc": 0.881,
+      "pr_auc": 0.422,
+      "flood_share": 0.059
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "recovered_from": "Rebuilt by src/fm/recover_run.py from the printed output of the first Colab run (outputs/fm/colab_run1.ipynb); the run's own files were lost when its Colab session ended.",
+  "partial": "Only what the run printed: gentle-terrain ROC/PR of TerraMind and XGBoost (engineered + embedding features) and the paired block-bootstrap 95% interval of their ROC difference. All-terrain results, PR differences and per-point predictions were not printed.",
+  "fold_split": "scikit-learn < 1.9 GroupKFold as installed in Colab: blocks of equal size are ordered by numpy's unstable sort, which puts 1,018 of the 15,000 points in a different fold than scikit-learn 1.9 does. TerraMind and XGBoost used the same split, so their comparison is paired.",
+  "checked": "The fold plans and the XGBoost side were re-computed outside Colab on this split: every printed plan count and every printed XGBoost n, ROC-AUC and PR-AUC is reproduced exactly.",
+  "folds": {
+    "f0_space": {
+      "gentle": {
+        "n": 433,
+        "terramind": {
+          "roc_auc": 0.91,
+          "pr_auc": 0.872
+        },
+        "xgb_both": {
+          "roc_auc": 0.98,
+          "pr_auc": 0.973
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.07,
+            "ci95": [
+              -0.127,
+              -0.018
+            ],
+            "n_boot": 1000
+          }
+        }
+      },
+      "setup": {
+        "fold": 0,
+        "terramind_patches": {
+          "2022_train": 369,
+          "2022_val": 51,
+          "2025_train": 324,
+          "2025_val": 86
+        },
+        "epochs_trained": 18
+      }
+    },
+    "f0_event": {
+      "gentle": {
+        "n": 239,
+        "terramind": {
+          "roc_auc": 0.685,
+          "pr_auc": 0.71
+        },
+        "xgb_both": {
+          "roc_auc": 0.873,
+          "pr_auc": 0.873
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.188,
+            "ci95": [
+              -0.286,
+              -0.021
+            ],
+            "n_boot": 1000
+          }
+        }
+      },
+      "setup": {
+        "fold": 0,
+        "terramind_patches": {
+          "2022_train": 369,
+          "2022_val": 51,
+          "2025_train": 324,
+          "2025_val": 86
+        },
+        "epochs_trained": 40
+      }
+    },
+    "f1_space": {
+      "gentle": {
+        "n": 425,
+        "terramind": {
+          "roc_auc": 0.881,
+          "pr_auc": 0.811
+        },
+        "xgb_both": {
+          "roc_auc": 0.968,
+          "pr_auc": 0.958
+        },
+        "terramind_minus_xgb_both": {
+          "roc_auc": {
+            "diff": -0.087,
+            "ci95": [
+              -0.177,
+              -0.033
+            ],
+            "n_boot": 1000
+          }
+        }
+      },
+      "setup": {
+        "fold": 1,
+        "terramind_patches": {
+          "2022_train": 342,
+          "2022_val": 84,
+          "2025_train": 385,
+          "2025_val": 46
+        },
+        "epochs_trained": 20
+      }
+    }
+  },
+  "incomplete": {
+    "f1_event": "training stopped at epoch 4 of 40 when the Colab session ended; not evaluated"
+  },
+  "summary_fold0": {
+    "space": {
+      "folds": [
+        0
+      ],
+      "mean_fold_gentle_roc": {
+        "terramind": 0.91,
+        "xgb_both": 0.98,
+        "xgb_engineered": 0.947
+      },
+      "pooled_gentle_diff_roc": {
+        "diff": -0.07,
+        "ci95": [
+          -0.127,
+          -0.018
+        ],
+        "n_boot": 1000
+      }
+    },
+    "event": {
+      "folds": [
+        0
+      ],
+      "mean_fold_gentle_roc": {
+        "terramind": 0.685,
+        "xgb_both": 0.873,
+        "xgb_engineered": 0.847
+      },
+      "pooled_gentle_diff_roc": {
+        "diff": -0.188,
+        "ci95": [
+          -0.286,
+          -0.021
+        ],
+        "n_boot": 1000
+      }
+    }
+  }
+}
