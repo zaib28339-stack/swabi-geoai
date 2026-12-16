@@ -1,0 +1,22 @@
+# Look of the Swabi Water SDSS (read by `streamlit run app/app.py` from the repository root and by Streamlit Cloud)
+[theme]
+base = "light"
+primaryColor = "#1565C0"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F6FA"
+textColor = "#1B2733"
+linkColor = "#1565C0"
+borderColor = "#DCE3EC"
+showWidgetBorder = true
+baseRadius = "0.6rem"
+dataframeHeaderBackgroundColor = "#EEF3F9"
+
+[theme.sidebar]
+backgroundColor = "#F6F8FB"
+secondaryBackgroundColor = "#FFFFFF"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

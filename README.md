@@ -13,13 +13,13 @@ limitations attached to every recommendation.
 | **Foundation models** | AlphaEarth embeddings as features; **Prithvi-EO-2.0** water maps as an independent check of the flood labels; **TerraMind** fine-tuned and compared with XGBoost on the same held-out blocks |
 | **Water stress** | FAO WaPOR v3 relative ET (AETI/RET), anomalies, irrigated vs rain-fed mapping, **LSTM** 1–3 dekad forecast vs persistence / climatology / XGBoost, chosen on a validation year with gap-free windows and purged splits; agreement with MODIS MOD16 |
 | **Agentic AI** | LLM agent with tools (fetch report → geocode village → terrain check) turns news reports into flood locations; every location checked by hand |
-| **SDSS** | Streamlit app: weights by sliders or **AHP pairwise comparison** (consistency check), ranking, **Monte Carlo weight sensitivity**, SHAP drivers per cell, hill cells flagged as outside the flood model's domain, water time series, decision brief with caveats, **Limitations** tab |
+| **SDSS** | Streamlit app: weights by sliders or **AHP pairwise comparison** (consistency check), ranking, **Monte Carlo weight sensitivity**, SHAP drivers per cell, hill cells flagged as outside the flood model's domain, water time series, decision brief with caveats; pages for an overview, priorities (map, robustness, cell details), evidence and **limitations** |
 
 **Live app:** https://sir-shahid-number-dedoplss.streamlit.app/
 
-| Map and ranking | Weight sensitivity | Limitations |
+| Overview | Priority map | Limitations |
 |---|---|---|
-| ![Flood priority cells over the ML susceptibility layer, with hill cells outside the flood model's domain outlined](docs/screenshots/map.png) | ![Monte Carlo weight sensitivity: share of draws in which each priority cell stays in the top set](docs/screenshots/sensitivity.png) | ![Limitations tab stating each limitation with its numbers](docs/screenshots/limitations.png) |
+| ![Overview page: the two decisions, headline numbers and the limitations to read first](docs/screenshots/overview.png) | ![Flood priority map: priority score, top cells outlined, hill cells outside the flood model's domain dashed, places from 2025 flood reports](docs/screenshots/map.png) | ![Limitations page stating each limitation with its numbers](docs/screenshots/limitations.png) |
 
 ## Results
 
@@ -77,7 +77,7 @@ not an outlier (0.491); the paper's preprint used the 95th percentile instead.
   those pixels lie in hill cells, which are already outside the model's domain.
 * Skill falls as training points become less like the rest: spatial-CV ROC-AUC 0.982 in the most typical fifth,
   0.939 in the least typical; 0.881 for the 306 training points beyond the threshold.
-* The app shows the area as a purple layer and warns in the cell explorer.
+* The app shows the area as a purple layer and warns in the cell details.
 
 ### Foundation models
 
@@ -184,7 +184,7 @@ Train to 2023, validate on 2024, test once on 2025–26. Forecast windows use on
   r 0.21), least in irrigated cells (0.12).
 * **Susceptibility is not a forecast** of when flooding occurs.
 
-The app's **Limitations** tab states each of these with the numbers behind it.
+The app's **Limitations** page states each of these with the numbers behind it.
 
 ## Related work
 
@@ -228,7 +228,8 @@ src/prevalence.py         prior-shift correction and exposure scenarios
 src/flash_screen.py       hill-only screening of factors against the Gadoon scar points
 src/build_app_data.py     package results for the app; flags hill cells
 src/make_synthetic.py     synthetic data with the same schema (testing only)
-app/app.py                the SDSS
+app/app.py                the SDSS (pages: Overview, Priorities, Evidence, Limitations, About)
+.streamlit/config.toml    the app's theme
 ```
 
 ## Run it
@@ -237,8 +238,8 @@ app/app.py                the SDSS
    run all and wait for the export tasks (20–90 min).
 2. **Pipeline**: open `notebooks/02_run_pipeline.ipynb` in Colab with a T4 GPU and run all (about 60–90 min).
    The news agent needs a free Gemini API key and a hand check of its locations before `--evaluate`.
-3. **App**: `pip install -r app/requirements.txt && streamlit run app/app.py`. Deployed on Streamlit Community
-   Cloud with entry point `app/app.py`.
+3. **App**: `pip install -r app/requirements.txt && streamlit run app/app.py` from the repository root (Streamlit
+   1.68 or later). Deployed on Streamlit Community Cloud with entry point `app/app.py`.
 
 `requirements.txt` pins scikit-learn 1.6.1, the version that saved `outputs/models/final.joblib`; later versions
 cannot load it. Use Python 3.10–3.13 (Colab works). The app itself does not need scikit-learn.

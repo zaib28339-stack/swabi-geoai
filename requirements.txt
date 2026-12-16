@@ -17,7 +17,7 @@ joblib
 requests
 beautifulsoup4
 google-genai
-streamlit>=1.40
+streamlit>=1.68
 folium
 streamlit-folium
 branca
