@@ -401,7 +401,7 @@ def page_overview():
     for col, d in zip(cols, DEC_NAMES):
         meta = DEC_META[d]
         with col.container(border=True):
-            st.subheader(f"{meta['icon']} {d}")
+            st.subheader(f"{meta['icon']} {d}", anchor=False)
             st.markdown(f"**{meta['what']}**  \n{meta['how']}")
             if st.button(f"Open {meta['short'].lower()} priorities", key=f"go_{meta['slug']}", type="primary",
                          icon=":material/arrow_forward:"):
@@ -422,8 +422,9 @@ def page_overview():
                          "(spatial cross-validation) within the 2022 and 2025 floods")
     rng = pl.get("census_scaled_expected_people_across_layers")
     if rng:
-        m[2].metric("Expected people exposed", f"{rng[0]:,}–{rng[1]:,}", border=True,
-                    help=f"Census-scaled, GHS-POP to WorldPop, at an assumed {pl['prevalence']:.0%} flood prevalence")
+        m[2].metric("Expected exposure", f"{rng[0] / 1000:.0f}k–{rng[1] / 1000:.0f}k", border=True,
+                    help=f"Expected people exposed, census-scaled: {rng[0]:,} with GHS-POP to {rng[1]:,} with WorldPop, "
+                         f"at an assumed {pl['prevalence']:.0%} flood prevalence")
     if wa:
         b = wa["selected_forecaster"]
         m[3].metric("Water-stress forecast skill", f"{wa['skill_vs_climatology'][b]:.2f}", border=True,
@@ -586,11 +587,11 @@ def priorities_map(cells, top, topset, decision, crit, keys, w, cr, top_k, show_
                    if wc_ else ""),
                   "* The irrigated / rain-fed split is a threshold on pre-monsoon relative ET and has not been field-checked."]
     brief += ["* The ranking supports, and does not replace, expert and local judgement."]
-    d1, d2, _ = st.columns([1, 1, 2])
-    d1.download_button("Ranking (CSV)", table.to_csv(index=False), "priority_ranking.csv",
-                       icon=":material/download:", width="stretch")
-    d2.download_button("Decision brief", "\n".join(brief), "decision_brief.md",
-                       icon=":material/description:", width="stretch")
+    with st.container(horizontal=True):
+        st.download_button("Ranking (CSV)", table.to_csv(index=False), "priority_ranking.csv",
+                           icon=":material/download:", width="content")
+        st.download_button("Decision brief", "\n".join(brief), "decision_brief.md",
+                           icon=":material/description:", width="content")
 
 
 def robustness(cells, X, w, topset, top_k):
