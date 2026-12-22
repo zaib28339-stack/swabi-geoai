@@ -1245,7 +1245,7 @@ Susceptibility shows *where* flooding is likely, not *when*. The tool supports, 
     with right:
         with st.container(border=True):
             st.markdown("**Project**")
-            st.markdown("Ali Zaib (475550) · Shaheer Hassan (462514)  \nCS-471 Machine Learning (CEP) · Spatial "
+            st.markdown("Ali Zaib · Shaheer Hassan  \nCS-471 Machine Learning (CEP) · Spatial "
                         "Decision Support Systems · Water Resources Management")
             st.link_button("Code and data on GitHub", "https://github.com/zaib28339-stack/swabi-geoai",
                            icon=":material/code:")
