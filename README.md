@@ -15,7 +15,7 @@ limitations attached to every recommendation.
 | **Agentic AI** | LLM agent with tools (fetch report → geocode village → terrain check) turns news reports into flood locations; every location checked by hand |
 | **SDSS** | Streamlit app: weights by sliders or **AHP pairwise comparison** (consistency check), ranking, **Monte Carlo weight sensitivity**, SHAP drivers per cell, hill cells flagged as outside the flood model's domain, water time series, decision brief with caveats; pages for an overview, priorities (map, robustness, cell details), evidence and **limitations** |
 
-**Live app:** https://sir-shahid-number-dedoplss.streamlit.app/
+**Live app:** https://swabi-water-sdss.streamlit.app/
 
 | Overview | Priority map | Limitations |
 |---|---|---|
