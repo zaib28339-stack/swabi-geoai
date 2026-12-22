@@ -287,5 +287,5 @@ Models: Prithvi-EO-2.0 (IBM and NASA) and TerraMind (IBM and ESA), via TerraTorc
 
 ## Team
 
-Ali Zaib (475550) · Shaheer Hassan (462514) — CS-471 Machine Learning CEP, Spatial Decision Support Systems,
+Ali Zaib · Shaheer Hassan — CS-471 Machine Learning CEP, Spatial Decision Support Systems,
 Water Resources Management.
